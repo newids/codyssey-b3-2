@@ -492,7 +492,8 @@ ai_gitgen/
   validators.py      파싱, 규칙 검증, 후처리 (컨벤션 값 적용)
   formatter.py       [INFO]/[WARN]/[ERROR]/[DONE] 로그(stderr), 구분선 블록(stdout)
   errors.py          예외 클래스
-tests/               219개 단위·통합 테스트 (API 키 불필요)
+tests/               234개 단위·통합 테스트 (API 키 불필요)
+demo/                시연 재생기와 가이드 영상 (13장)
 docs/                가이드, 학습 자료, 평가 답변, 프롬프트, 결과 보고서, 보너스 보고서, conventions/ 예시
 scripts/             b2-1-convention-check.sh: B2-1 에서 commit·pr 컨벤션 자동 적용을 재현하는 스크립트 (docs/13)
 ```
@@ -535,3 +536,50 @@ API 키 없이 실행됩니다. HTTP 전송은 mock 으로, AI 클라이언트�
 - **OpenAI 형식의 출력 상한 필드는 모델군으로 고른다.** 추론 모델(`gpt-5*`, `o1/o3/o4*`)만 `max_completion_tokens` 를 쓰고 나머지는 `max_tokens` 를 보냅니다. 수업용 프록시가 `max_completion_tokens` 를 무시해 `--max-tokens` 가 듣지 않는 것을 사전평가 반영 중 실측으로 발견했습니다([docs/12](docs/12-pre-evaluation-feedback.md)).
 - **Gemini 는 사고 단계를 `low` 로 고정하고 temperature 는 보내지 않는다.** Gemini 는 사고(thinking) 토큰이 `maxOutputTokens` 에 포함되어, 기본 사고 단계로는 `--max-tokens 512` 가 사고에 소진돼 빈 출력이 올 수 있습니다. 커밋 메시지처럼 짧고 정형화된 작업이므로 `thinkingLevel` 을 받는다고 확인된 3.x·4 계열에만 `thinkingConfig.thinkingLevel: "low"` 를 보내고(2.x·gemma 등은 필드 없이), 사고 토큰도 출력 토큰 로그에 합산하며, 출력이 비고 `MAX_TOKENS` 면 사고 토큰 소진 가능성을 `[WARN]` 으로 알립니다. 공식 문서가 Gemini 3 계열은 temperature 를 기본값 1.0 아래로 낮추면 반복·품질 저하가 생길 수 있다고 권고하므로 `--temperature` 를 주지 않으면 요청에서 빼고(로그 `temperature=없음`), 명시하면 그대로 보냅니다. 키는 쿼리 문자열이 아니라 `x-goog-api-key` 헤더로 보내 URL 로그에 남지 않게 했습니다. 기본 모델은 공식 모델 목록이 새 프로젝트에 권장하는 `gemini-3.8-flash`, `--fast` 는 `gemini-3.5-flash-lite` 입니다(2026-10-15 확인). 실제 Gemini API 키로는 검증하지 못했고 공식 문서의 요청·응답 형식 기준으로 구현해 단위 테스트로만 확인했습니다.
 - **safe-mode 가 꺼져 있어도 검사는 한다.** 같은 규칙으로 세어서 경고만 하고 막지는 않습니다. 사용자가 모르고 보내는 일을 줄이면서 스크립트 사용은 깨지 않기 위해서입니다.
+
+## 13. 시연 자료
+
+| 자료 | 웹에서 보기 | 파일 | 다시 만들기 |
+| --- | --- | --- | --- |
+| 시연 재생기 (평가용) | [열기](https://newids.github.io/codyssey-b3-2/) | `demo/player/index.html` | `python3 demo/player/build_player.py` |
+| 가이드 영상 (2분 3초, 나레이션·음악·효과음) | [mp4](https://newids.github.io/codyssey-b3-2/video/walkthrough.mp4) | `demo/video/walkthrough.mp4` (저장소에 없음) | `python3 demo/video/record_guide.py` (Playwright, numpy, ffmpeg 필요) |
+| 가이드 영상 플레이어 (소리 없음) | [열기](https://newids.github.io/codyssey-b3-2/video/) | `demo/video/index.html` | `python3 demo/video/build_guide.py` |
+
+두 HTML 은 파일 하나로 되어 있어 내려받아 브라우저로 열어도 재생됩니다. API 키와 비용이 들지 않습니다.
+
+`walkthrough.mp4` 는 용량이 커서 저장소에 넣지 않습니다. `main` 에 푸시하면 GitHub Actions(`.github/workflows/pages.yml`)가 테스트를 돌리고 영상을 녹화해 배포하며, 내용이 그대로면 전에 녹화한 영상을 씁니다. 화면이나 대본을 고쳤을 때는 `index.html` 과 음성만 다시 만들어 커밋하면 됩니다.
+
+### 시연 재생기
+
+평가 문항 순서대로 9개 장, 14개 명령을 단계별로 보여 줍니다. 명령마다 끝에 확인할 점과 실제 값이 나옵니다.
+
+- 조작: Space 재생·정지, ←/→ 이전·다음 단계, Enter 다음 명령. "명령마다 멈춤"을 켜면 설명할 시간을 두고 넘길 수 있습니다.
+- 주소 끝에 `#commit`, `#pr`, `#safe` 처럼 붙이면 그 장부터 시작합니다.
+- 로그와 결과는 실제 `ai_gitgen` 을 실행해 기록합니다. 저장소는 보너스 1의 B2-1 변경(`demo/fixtures/`)입니다.
+- AI 응답은 재생할 때 새로 받지 않습니다. 4장과 [실험 문서](docs/11-temperature-experiment.md)에 남긴 실제 응답을 쓰고, 규칙 위반을 재현하려고 직접 쓴 응답은 화면에 "준비한 응답"으로 표시합니다.
+- safe-mode 장의 비밀값은 시연용으로 지어낸 값입니다.
+
+### 가이드 영상
+
+[수행 가이드](docs/01-mission-guide.md) 9단계를 순서대로 보여 줍니다. 연출은 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)(Apache-2.0)의 레시피를 참고해 새로 구현했습니다.
+
+| 장면 | 참고한 레시피 |
+| --- | --- |
+| 소개: "fix: 수정"을 지우고 고쳐 쓰기 | `typewriter-moves` |
+| 1단계 명령줄 뼈대 | `glass-pill-dictation-typing` |
+| 2단계 git 변경 수집 | 직접 구성 |
+| 3단계 safe-mode | `element-body-moves` |
+| 4단계 프롬프트 설계 | `graze-face-tour` |
+| 5단계 출력 검증 | 직접 구성 |
+| 6단계 AI API 호출 | `integration-hub-map` |
+| 7단계 출력 | 직접 구성 |
+| 8단계 테스트 (시연용 15개를 뺀 도구의 219개) | `list-stack-press` |
+| 요약 | `word-relay-filmstrip` |
+| 9단계 완성 | `vertical-word-roll-blur-cycle` |
+
+소리는 `walkthrough.mp4` 에만 들어 있습니다.
+
+- **나레이션**: 공개 모델 [Supertonic 3](https://huggingface.co/Supertone/supertonic-3)(OpenRAIL-M)으로 만든 **AI 음성**입니다. 대본(`demo/video/narration.py`)을 고쳤을 때만 `python3 demo/video/narration.py` 로 다시 만듭니다(supertonic 필요).
+- **배경 음악과 효과음**: `demo/video/sound.py` 가 직접 합성합니다. 외부 음원은 쓰지 않습니다. 소리만 바꿀 때는 `python3 demo/video/record_guide.py --audio` 를 실행합니다.
+
+도구의 로그 문구나 문서의 실행 기록, 테스트 수가 바뀌면 `tests/test_demo.py` 가 HTML 을 다시 만들라고 알립니다.

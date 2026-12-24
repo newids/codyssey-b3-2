@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ai-gitgen 시연 재생기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<header>
+ <h1>ai-gitgen 시연 재생기</h1>
+ <p id="where"></p>
+ <button id="theme" aria-label="밝기 바꾸기">어둡게</button>
+</header>
+<main>
+ <section id="term" aria-label="터미널">
+  <div id="cmd"></div>
+  <div id="log" tabindex="0" aria-label="실행 로그와 결과"></div>
+ </section>
+ <section id="right" aria-label="단계 설명">
+  <div id="rail"><ol id="flow" aria-label="처리 단계"></ol><p id="calls"></p></div>
+  <div id="say"><h2 id="cap"></h2><p id="why"></p></div>
+  <div id="stage"></div>
+ </section>
+ <div id="intro"><span></span><h2></h2><p></p><code></code></div>
+</main>
+<footer>
+ <nav id="time" aria-label="장 선택"></nav>
+ <div id="ctl">
+  <button id="play">재생</button>
+  <button id="prev">이전 단계</button><button id="next">다음 단계</button><button id="skip">다음 명령</button>
+  <button id="hold" aria-pressed="false" title="명령이 끝날 때마다 멈춥니다">명령마다 멈춤</button>
+  <button id="speed">속도 1배</button><button id="full">전체 화면</button>
+  <span id="count"></span>
+ </div>
+</footer>
+<p id="live" class="sr" aria-live="polite"></p>
+<script>
+const DATA=/*DATA*/[];
+/*JS*/
+</script>
+</body>
+</html>

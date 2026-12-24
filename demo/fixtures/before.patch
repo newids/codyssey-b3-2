@@ -1,0 +1,1653 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000..7eff34d
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,224 @@
++# 나만의 용돈 기입장 (budget_app)
++
++Python 표준 라이브러리만으로 만든 파일 기반 콘솔 가계부입니다.
++거래 추가·조회·검색·수정·삭제, 월별 요약, 예산 초과 경고, 카테고리 관리, CSV 가져오기/내보내기를 지원하고,
++데이터는 JSONL 파일로 영구 저장합니다.
++
++| 문서 | 내용 |
++| --- | --- |
++| [docs/01-mission-guide.md](docs/01-mission-guide.md) | 미션 수행 가이드 (요구사항 분석, 단계별 구현 순서, 핵심 개념) |
++| [docs/02-result-report.md](docs/02-result-report.md) | 수행 결과 보고서 (요구사항 충족표, 실행 화면, 테스트 결과) |
++| [docs/03-evaluation-answers.md](docs/03-evaluation-answers.md) | 평가 답변서 (과제 목표 5문항 + 예상 질문) |
++
++## 1. 실행 방법
++
++- 요구 환경: Python 3.10 이상. 설치할 패키지는 없습니다.
++- 프로젝트 루트(이 README가 있는 폴더)에서 실행합니다.
++
++```bash
++python -m budget_app <command> [options]
++python -m budget_app --help            # 전체 명령 목록
++python -m budget_app summary --help    # 명령별 사용법
++```
++
++처음 실행하면 `./data` 폴더와 저장 파일이 자동으로 만들어지고 기본 카테고리
++(`food, transport, rent, salary, shopping, etc`)가 등록됩니다.
++
++공통 옵션은 명령 앞뒤 어디에나 쓸 수 있습니다.
++
++| 옵션 | 설명 |
++| --- | --- |
++| `--data-dir <폴더>` | 저장 폴더 변경 (기본값 `./data`) |
++| `--verbose` | 실행 로그와 소요 시간 출력 |
++| `--help` | 사용법 출력 |
++
++## 2. 명령 요약
++
++| 명령 | 입력 방식 | 설명 |
++| --- | --- | --- |
++| `add` | 대화형 | 거래 추가, 생성된 id 출력 |
++| `list [--limit N]` | 옵션 | 최신순 목록 (기본 10건) |
++| `search [--from] [--to] [--category] [--type] [--q] [--tag] [--limit]` | 옵션 | 조건 검색, 최신순 |
++| `summary --month YYYY-MM [--top N]` | 옵션 | 총수입/총지출/잔액, 예산 사용률, 지출 TOP N (기본 3) |
++| `budget set --month YYYY-MM --amount 금액` | 옵션 | 월 예산 저장 (`budget show --month`, `budget list` 로 조회) |
++| `category add [--name]` / `list` / `remove [--name] [--replace-with]` | 대화형 또는 옵션 | 카테고리 관리 |
++| `update --id ID [--date] [--type] [--category] [--amount] [--memo] [--tags]` | **옵션 방식으로 고정** | 지정한 항목만 수정 |
++| `delete --id ID` | 옵션 | 거래 삭제 |
++| `import --from CSV` | 옵션 | CSV 일괄 등록 |
++| `export --out CSV (--month YYYY-MM \| --from/--to)` | 옵션 | 조건에 맞는 거래를 CSV로 저장 |
++| `backup` | - | 데이터 파일을 타임스탬프 폴더로 백업 (보너스) |
++| `recurring add/list/remove/apply` | 옵션 | 반복 내역 등록과 월별 자동 생성 (보너스) |
++
++### 이 프로젝트에서 고정한 선택 사항
++
++| 항목 | 선택 |
++| --- | --- |
++| 저장 포맷 | JSONL |
++| `update` 방식 | 옵션 기반(안 A). 준 옵션만 바뀌고, `--memo ""` / `--tags ""` 는 값을 비웁니다. |
++| 카테고리 파일이 비어 있을 때 | 기본 카테고리 자동 생성(안 A) |
++| 사용 중인 카테고리 삭제 | 기본은 삭제를 막고, `--replace-with` 로 대체 카테고리를 주면 거래와 반복 규칙을 옮긴 뒤 삭제 |
++| 최신순 기준 | 날짜 내림차순, 같은 날짜면 나중에 등록한 id 먼저 |
++| 금액 | 양의 정수(원 단위, 최대 15자리). `15,000` 처럼 천 단위 쉼표는 허용 |
++
++## 3. 주요 명령 예시
++
++```console
++$ python -m budget_app add
++날짜(YYYY-MM-DD): 2024-01-15
++타입(income/expense): expense
++카테고리: food
++금액(양수): 15000
++메모(선택): 점심
++태그(쉼표로 구분, 없으면 엔터): meal
++[저장 완료] id=TX-000012
++
++$ python -m budget_app list --limit 3
++ID        | 날짜       | 타입    | 카테고리  |    금액 | 메모 | 태그
++----------+------------+---------+-----------+---------+------+-----
++TX-000012 | 2024-01-15 | expense | food      |   15000 | 점심 | meal
++TX-000011 | 2024-01-14 | income  | salary    | 3000000 |      |
++TX-000010 | 2024-01-12 | expense | transport |   20000 |      |
++
++$ python -m budget_app search --from 2024-01-01 --to 2024-01-31 --category food --tag meal
++$ python -m budget_app search --type expense --q 점심 --limit 5
++
++$ python -m budget_app budget set --month 2024-01 --amount 500000
++[저장 완료] 2024-01 예산 500000원
++
++$ python -m budget_app summary --month 2024-01 --top 3
++[2024-01 요약] 거래 12건
++총 수입: 3000000원
++총 지출: 215000원
++잔액: 2785000원
++예산: 500000원 (사용률 43.0%)
++지출 TOP 3
++1) rent      150000원
++2) food       45000원
++3) transport  20000원
++
++$ python -m budget_app category add
++카테고리명: hobby
++[저장 완료] category=hobby
++$ python -m budget_app category list
++$ python -m budget_app category remove --name hobby --replace-with etc
++
++$ python -m budget_app update --id TX-000012 --amount 18000 --memo "점심(수정)"
++$ python -m budget_app delete --id TX-000012
++
++$ python -m budget_app export --out export.csv --month 2024-01
++[완료] export.csv (12 records)
++$ python -m budget_app export --out q1.csv --from 2024-01-01 --to 2024-03-31
++$ python -m budget_app import --from samples/import_sample.csv
++[완료] imported=7, skipped=0
++
++$ python -m budget_app backup
++$ python -m budget_app recurring add --day 25 --type income --category salary --amount 3000000 --memo 월급
++$ python -m budget_app recurring apply --month 2024-02
++```
++
++예산 사용률이 80% 이상이면 `[주의]`, 예산을 넘으면 `[경고] 예산을 N원 초과했습니다!` 가 함께 출력됩니다.
++거래가 없는 달은 `[YYYY-MM] 데이터 없음` 을 출력합니다.
++
++## 4. 저장 파일 위치와 형식
++
++기본 위치는 `./data` 이며 `--data-dir` 로 바꿀 수 있습니다. 모든 파일은 UTF-8 JSONL(한 줄에 JSON 객체 하나)입니다.
++
++| 파일 | 내용 | 한 줄 예시 |
++| --- | --- | --- |
++| `transactions.jsonl` | 거래 내역 | `{"id": "TX-000001", "type": "expense", "date": "2024-01-15", "amount": 15000, "category": "food", "memo": "점심", "tags": ["meal"]}` |
++| `categories.jsonl` | 카테고리 | `{"name": "food"}` |
++| `budgets.jsonl` | 월 예산 | `{"month": "2024-01", "amount": 500000}` |
++| `recurring.jsonl` | 반복 규칙 | `{"id": "RC-0001", "day": 25, "type": "income", "amount": 3000000, "category": "salary", "memo": "월급"}` |
++| `meta.jsonl` | 마지막으로 발급한 일련번호 | `{"key": "transaction", "value": 12}` |
++| `backups/<YYYYMMDD-HHMMSS>/` | `backup` 명령이 만든 복사본 | 위 파일들과 동일 |
++
++- 거래 id는 `TX-000001` 형식의 일련번호입니다. 삭제한 id는 다시 쓰지 않습니다.
++- 수정·삭제는 같은 폴더의 임시 파일에 전체를 다시 쓴 뒤 `os.replace` 로 교체합니다. 중간에 실패해도 원본은 그대로 남습니다.
++- 거래 파일은 한 줄씩 읽는 제너레이터로만 다루므로, 파일이 커져도 메모리 사용량이 늘지 않습니다.
++
++## 5. import/export CSV 스키마
++
++UTF-8, 첫 줄은 헤더입니다. 엑셀이 붙이는 BOM이 있어도 읽습니다.
++
++| column | required | 설명 |
++| --- | --- | --- |
++| `date` | Y | `YYYY-MM-DD` |
++| `type` | Y | `income` / `expense` |
++| `category` | Y | 등록된 카테고리 |
++| `amount` | Y | 양수 정수 |
++| `memo` | N | 문자열 |
++| `tags` | N | 쉼표(,) 구분 문자열. 여러 개면 `"meal,friends"` 처럼 따옴표로 감쌉니다. |
++
++```csv
++date,type,category,amount,memo,tags
++2024-01-15,expense,food,15000,점심,meal
++2024-01-20,expense,food,18000,"저녁, 친구와","meal,friends"
++```
++
++- `import` 는 올바른 행만 등록하고, 잘못된 행은 행 번호와 사유를 출력하며 건너뜁니다(`skipped`). 필수 컬럼이 헤더에 없으면 아무것도 등록하지 않고 오류로 끝납니다.
++- `export` 는 `--month` 또는 `--from`/`--to` 중 한 가지 방식의 기간 조건이 반드시 필요합니다. 같은 경로의 파일이 있으면 덮어씁니다.
++- `export` 결과를 그대로 `import` 할 수 있습니다(id는 새로 발급됩니다).
++
++## 6. 오류 처리와 종료 코드
++
++오류는 스택트레이스 없이 원인과 해결 힌트로 출력합니다(표준 오류).
++
++```console
++$ python -m budget_app delete --id TX-999999
++[오류] 없는 데이터입니다: id=TX-999999
++[힌트] list 또는 search 명령으로 id 를 확인하세요. (예: TX-000012)
++```
++
++| 코드 | 의미 |
++| --- | --- |
++| 0 | 정상 종료 |
++| 1 | 입력값 오류, 없는 데이터, 파일 오류 |
++| 2 | 명령/옵션 형식 오류 |
++| 3 | 예기치 못한 내부 오류 |
++| 130 | 사용자가 Ctrl+C 로 중단 |
++
++대화형 입력(`add` 등)에서 잘못된 값을 넣으면 이유를 알려 주고 그 항목만 다시 묻습니다.
++
++`-` 로 시작하는 값은 옵션으로 오해받으므로 `--memo=-10%할인` 처럼 `=` 로 붙여 씁니다.
++
++## 6.1 알아 둘 제한
++
++- 한 번에 한 프로세스만 쓰는 것을 전제로 합니다. 같은 데이터 폴더에 여러 프로세스가 동시에 쓰면 id가 겹칠 수 있습니다.
++- 같은 CSV를 두 번 `import` 하면 중복 검사 없이 두 번 등록됩니다.
++- `recurring apply` 는 생성한 거래의 `recurring:<규칙 id>` 태그로 중복을 막습니다. 이 태그를 지우면 같은 달에 다시 생성됩니다.
++
++## 7. 구조
++
++```text
++budget_app/
++  __main__.py     진입점 (python -m budget_app)
++  cli.py          인자 해석, 명령 분기                     ┐ CLI 계층
++  commands.py     명령별 처리기 (검증 → 서비스 호출 → 출력) │
++  prompts.py      대화형 입력(재입력 루프)                  │
++  formatter.py    표 정렬, 요약 출력                        ┘
++  services.py     BudgetService: 업무 규칙                  ┐ 서비스 계층
++  recurring.py    RecurringService: 반복 내역               │
++  csv_io.py       CSV 가져오기/내보내기                     │
++  backup.py       백업                                      ┘
++  repository.py   TransactionRepository (스트리밍)          ┐ 저장소 계층
++  stores.py       Category/Budget/Recurring/Sequence 저장소 │
++  storage.py      JSONL 스트리밍 읽기, 원자적 쓰기          ┘
++  models.py       Transaction 등 불변 dataclass             ┐ 모델 계층
++  validators.py   입력 검증 함수                            ┘
++  decorators.py   handle_errors / log_call / timed (공통 관심사)
++  errors.py       예외 계층, 종료 코드
++  config.py       기본값, 파일 경로
++  app.py          객체 조립, 저장 폴더 초기화
++tests/            unittest 기반 단위·통합·E2E 테스트
++samples/          import 용 예시 CSV
++```
++
++의존 방향은 CLI → 서비스 → 저장소 → 모델 한쪽으로만 흐릅니다.
++
++## 8. 테스트
++
++```bash
++python -m unittest discover -s tests -t .
++```
++
++표준 라이브러리 제약에 맞춰 `unittest` 를 사용합니다. 테스트는 매번 임시 폴더를 쓰므로 `./data` 를 건드리지 않습니다.
+diff --git a/budget_app/cli.py b/budget_app/cli.py
+new file mode 100644
+index 0000000..2cea207
+--- /dev/null
++++ b/budget_app/cli.py
+@@ -0,0 +1,216 @@
++"""명령행 인터페이스: 인자 해석과 명령 분기."""
++
++from __future__ import annotations
++
++import argparse
++import logging
++import sys
++from pathlib import Path
++from typing import NoReturn, Sequence
++
++from . import commands
++from .app import create_app
++from .config import DEFAULT_DATA_DIR, DEFAULT_LIST_LIMIT, DEFAULT_TOP_N
++from .decorators import format_error, handle_errors
++from .errors import EXIT_USAGE
++
++PROGRAM = "python -m budget_app"
++
++
++class KoreanArgumentParser(argparse.ArgumentParser):
++    """인자 오류도 '[오류] / [힌트]' 형식으로 출력한다."""
++
++    def error(self, message: str) -> NoReturn:
++        print(
++            format_error(
++                f"명령 형식이 올바르지 않습니다: {message}",
++                f"사용법은 '{self.prog} --help' 로 확인하세요.",
++            ),
++            file=sys.stderr,
++        )
++        raise SystemExit(EXIT_USAGE)
++
++
++@handle_errors
++def main(argv: Sequence[str] | None = None) -> int:
++    args = build_parser().parse_args(argv)
++    _configure_logging(args.verbose)
++    ctx = create_app(Path(args.data_dir))
++    for notice in ctx.notices:
++        print(f"[안내] {notice}", file=sys.stderr)
++    return args.handler(args, ctx)
++
++
++def build_parser() -> argparse.ArgumentParser:
++    parser = KoreanArgumentParser(
++        prog=PROGRAM,
++        description="파일(JSONL) 기반 콘솔 용돈 기입장",
++        allow_abbrev=False,
++    )
++    parser.add_argument(
++        "--data-dir", default=DEFAULT_DATA_DIR, help=f"저장 폴더 (기본값: {DEFAULT_DATA_DIR})"
++    )
++    parser.add_argument("--verbose", action="store_true", help="실행 로그와 소요 시간을 출력")
++    common = _common_options()
++    subparsers = parser.add_subparsers(dest="command", metavar="<command>", required=True)
++
++    def add_command(name: str, help_text: str) -> argparse.ArgumentParser:
++        return subparsers.add_parser(
++            name, help=help_text, description=help_text, parents=[common], allow_abbrev=False
++        )
++
++    _add_transaction_commands(add_command)
++    _add_report_commands(add_command)
++    _add_transfer_commands(add_command)
++    _add_budget_commands(add_command("budget", "월 예산 설정/조회"), common)
++    _add_category_commands(add_command("category", "카테고리 관리"), common)
++    _add_recurring_commands(add_command("recurring", "반복 내역(월급/월세 등) 관리"), common)
++    return parser
++
++
++def _common_options() -> argparse.ArgumentParser:
++    """모든 하위 명령 뒤에서도 쓸 수 있는 공통 옵션."""
++    common = argparse.ArgumentParser(add_help=False)
++    common.add_argument("--data-dir", default=argparse.SUPPRESS, help="저장 폴더")
++    common.add_argument(
++        "--verbose", action="store_true", default=argparse.SUPPRESS, help="실행 로그 출력"
++    )
++    return common
++
++
++def _add_transaction_commands(add_command) -> None:
++    add = add_command("add", "거래 추가 (대화형 입력)")
++    add.set_defaults(handler=commands.cmd_add)
++
++    update = add_command("update", "거래 수정 (옵션 방식: 지정한 항목만 바뀝니다)")
++    update.add_argument("--id", required=True, help="수정할 거래 id (예: TX-000012)")
++    update.add_argument("--date", help="날짜 YYYY-MM-DD")
++    update.add_argument("--type", help="income 또는 expense")
++    update.add_argument("--category", help="등록된 카테고리")
++    update.add_argument("--amount", help="금액(양수 정수)")
++    update.add_argument("--memo", help='메모 ("" 를 주면 비웁니다)')
++    update.add_argument("--tags", help='쉼표로 구분한 태그 ("" 를 주면 비웁니다)')
++    update.set_defaults(handler=commands.cmd_update)
++
++    delete = add_command("delete", "거래 삭제")
++    delete.add_argument("--id", required=True, help="삭제할 거래 id (예: TX-000012)")
++    delete.set_defaults(handler=commands.cmd_delete)
++
++
++def _add_report_commands(add_command) -> None:
++    listing = add_command("list", "거래 목록 (최신순)")
++    listing.add_argument(
++        "--limit", default=str(DEFAULT_LIST_LIMIT), help=f"출력 건수 (기본값: {DEFAULT_LIST_LIMIT})"
++    )
++    listing.set_defaults(handler=commands.cmd_list)
++
++    search = add_command("search", "조건으로 거래 검색 (최신순)")
++    search.add_argument("--from", dest="date_from", metavar="YYYY-MM-DD", help="시작일(포함)")
++    search.add_argument("--to", dest="date_to", metavar="YYYY-MM-DD", help="종료일(포함)")
++    search.add_argument("--category", help="카테고리")
++    search.add_argument("--type", help="income 또는 expense")
++    search.add_argument("--q", help="메모에 포함된 키워드")
++    search.add_argument("--tag", help="태그")
++    search.add_argument("--limit", help="출력 건수 (기본값: 전체)")
++    search.set_defaults(handler=commands.cmd_search)
++
++    summary = add_command("summary", "월별 요약 (수입/지출/잔액/예산/지출 TOP N)")
++    summary.add_argument("--month", required=True, metavar="YYYY-MM", help="대상 월")
++    summary.add_argument(
++        "--top", default=str(DEFAULT_TOP_N), help=f"지출 상위 카테고리 수 (기본값: {DEFAULT_TOP_N})"
++    )
++    summary.set_defaults(handler=commands.cmd_summary)
++
++
++def _add_transfer_commands(add_command) -> None:
++    importing = add_command("import", "CSV 파일의 거래를 일괄 등록")
++    importing.add_argument("--from", dest="source", required=True, metavar="CSV", help="가져올 CSV")
++    importing.set_defaults(handler=commands.cmd_import)
++
++    export = add_command("export", "조건에 맞는 거래를 CSV 로 저장")
++    export.add_argument("--out", required=True, metavar="CSV", help="저장할 CSV 경로")
++    export.add_argument("--month", metavar="YYYY-MM", help="대상 월")
++    export.add_argument("--from", dest="date_from", metavar="YYYY-MM-DD", help="시작일(포함)")
++    export.add_argument("--to", dest="date_to", metavar="YYYY-MM-DD", help="종료일(포함)")
++    export.set_defaults(handler=commands.cmd_export)
++
++    backup = add_command("backup", "데이터 파일을 타임스탬프 폴더로 백업")
++    backup.set_defaults(handler=commands.cmd_backup)
++
++
++def _add_budget_commands(budget: argparse.ArgumentParser, common: argparse.ArgumentParser) -> None:
++    actions = budget.add_subparsers(dest="action", metavar="<set|show|list>", required=True)
++
++    setting = actions.add_parser("set", help="월 예산 저장", parents=[common], allow_abbrev=False)
++    setting.add_argument("--month", required=True, metavar="YYYY-MM", help="대상 월")
++    setting.add_argument("--amount", required=True, help="예산 금액(양수 정수)")
++    setting.set_defaults(handler=commands.cmd_budget_set)
++
++    show = actions.add_parser("show", help="월 예산 조회", parents=[common], allow_abbrev=False)
++    show.add_argument("--month", required=True, metavar="YYYY-MM", help="대상 월")
++    show.set_defaults(handler=commands.cmd_budget_show)
++
++    listing = actions.add_parser("list", help="전체 예산 목록", parents=[common])
++    listing.set_defaults(handler=commands.cmd_budget_list)
++
++
++def _add_category_commands(
++    category: argparse.ArgumentParser, common: argparse.ArgumentParser
++) -> None:
++    actions = category.add_subparsers(dest="action", metavar="<add|list|remove>", required=True)
++
++    adding = actions.add_parser("add", help="카테고리 추가", parents=[common], allow_abbrev=False)
++    adding.add_argument("--name", help="카테고리명 (생략하면 대화형으로 입력)")
++    adding.set_defaults(handler=commands.cmd_category_add)
++
++    listing = actions.add_parser("list", help="카테고리 목록", parents=[common])
++    listing.set_defaults(handler=commands.cmd_category_list)
++
++    removing = actions.add_parser(
++        "remove", help="카테고리 삭제", parents=[common], allow_abbrev=False
++    )
++    removing.add_argument("--name", help="카테고리명 (생략하면 대화형으로 입력)")
++    removing.add_argument(
++        "--replace-with", metavar="CATEGORY", help="사용 중인 거래를 옮길 대체 카테고리"
++    )
++    removing.set_defaults(handler=commands.cmd_category_remove)
++
++
++def _add_recurring_commands(
++    recurring: argparse.ArgumentParser, common: argparse.ArgumentParser
++) -> None:
++    actions = recurring.add_subparsers(
++        dest="action", metavar="<add|list|remove|apply>", required=True
++    )
++
++    adding = actions.add_parser("add", help="반복 규칙 등록", parents=[common], allow_abbrev=False)
++    adding.add_argument("--day", required=True, help="매월 반복 일자 (1~31)")
++    adding.add_argument("--type", required=True, help="income 또는 expense")
++    adding.add_argument("--category", required=True, help="등록된 카테고리")
++    adding.add_argument("--amount", required=True, help="금액(양수 정수)")
++    adding.add_argument("--memo", help="메모")
++    adding.set_defaults(handler=commands.cmd_recurring_add)
++
++    listing = actions.add_parser("list", help="반복 규칙 목록", parents=[common])
++    listing.set_defaults(handler=commands.cmd_recurring_list)
++
++    removing = actions.add_parser(
++        "remove", help="반복 규칙 삭제", parents=[common], allow_abbrev=False
++    )
++    removing.add_argument("--id", required=True, help="규칙 id (예: RC-0001)")
++    removing.set_defaults(handler=commands.cmd_recurring_remove)
++
++    applying = actions.add_parser(
++        "apply", help="해당 월의 반복 내역을 거래로 생성", parents=[common], allow_abbrev=False
++    )
++    applying.add_argument("--month", required=True, metavar="YYYY-MM", help="대상 월")
++    applying.set_defaults(handler=commands.cmd_recurring_apply)
++
++
++def _configure_logging(is_verbose: bool) -> None:
++    logging.basicConfig(
++        level=logging.DEBUG if is_verbose else logging.WARNING,
++        format="[log] %(message)s",
++        stream=sys.stderr,
++        force=True,
++    )
+diff --git a/budget_app/commands.py b/budget_app/commands.py
+new file mode 100644
+index 0000000..2e28ca2
+--- /dev/null
++++ b/budget_app/commands.py
+@@ -0,0 +1,256 @@
++"""명령별 처리기. 인자를 검증해 서비스에 넘기고 결과를 출력한다. 반환값은 종료 코드."""
++
++from __future__ import annotations
++
++import argparse
++from datetime import datetime
++from pathlib import Path
++from typing import Any
++
++from .app import AppContext
++from .backup import create_backup
++from .csv_io import export_transactions, import_transactions
++from .errors import EXIT_ERROR, EXIT_OK, NotFoundError, ValidationError
++from .formatter import format_recurring_rules, format_summary, format_transactions
++from .models import SearchCriteria, TransactionInput
++from .prompts import ask
++from .validators import (
++    month_range,
++    parse_amount,
++    parse_category_name,
++    parse_date,
++    parse_month,
++    parse_positive_int,
++    parse_recurring_day,
++    parse_tags,
++    parse_type,
++)
++
++MAX_SKIP_REASONS_SHOWN = 10
++
++
++def cmd_add(args: argparse.Namespace, ctx: AppContext) -> int:
++    data = TransactionInput(
++        date=ask("날짜(YYYY-MM-DD)", parse_date),
++        type=ask("타입(income/expense)", parse_type),
++        category=ask("카테고리", ctx.ledger.require_category),
++        amount=ask("금액(양수)", parse_amount),
++        memo=ask("메모(선택)", str.strip),
++        tags=ask("태그(쉼표로 구분, 없으면 엔터)", parse_tags),
++    )
++    created = ctx.ledger.add_transaction(data)
++    print(f"[저장 완료] id={created.id}")
++    return EXIT_OK
++
++
++def cmd_list(args: argparse.Namespace, ctx: AppContext) -> int:
++    limit = parse_positive_int(args.limit, "--limit")
++    transactions = ctx.ledger.list_recent(limit)
++    if not transactions:
++        print("거래 내역이 없습니다. add 명령으로 첫 거래를 등록하세요.")
++        return EXIT_OK
++    print("\n".join(format_transactions(transactions)))
++    return EXIT_OK
++
++
++def cmd_search(args: argparse.Namespace, ctx: AppContext) -> int:
++    criteria = SearchCriteria(
++        date_from=_optional(args.date_from, parse_date),
++        date_to=_optional(args.date_to, parse_date),
++        category=_optional(args.category, ctx.ledger.require_category),
++        type=_optional(args.type, parse_type),
++        keyword=_optional(args.q, str.strip),
++        tag=_optional(args.tag, str.strip),
++    )
++    limit = _optional(args.limit, lambda text: parse_positive_int(text, "--limit"))
++    transactions = ctx.ledger.search(criteria, limit)
++    if not transactions:
++        print("조건에 맞는 거래가 없습니다.")
++        return EXIT_OK
++    print("\n".join(format_transactions(transactions)))
++    print(f"(총 {len(transactions)}건)")
++    return EXIT_OK
++
++
++def cmd_summary(args: argparse.Namespace, ctx: AppContext) -> int:
++    month = parse_month(args.month)
++    top = parse_positive_int(args.top, "--top")
++    print("\n".join(format_summary(ctx.ledger.summarize(month, top), top)))
++    return EXIT_OK
++
++
++def cmd_budget_set(args: argparse.Namespace, ctx: AppContext) -> int:
++    budget = ctx.ledger.set_budget(parse_month(args.month), parse_amount(args.amount))
++    print(f"[저장 완료] {budget.month} 예산 {budget.amount}원")
++    return EXIT_OK
++
++
++def cmd_budget_show(args: argparse.Namespace, ctx: AppContext) -> int:
++    month = parse_month(args.month)
++    budget = ctx.ledger.get_budget(month)
++    if budget is None:
++        raise NotFoundError(
++            f"{month} 예산이 설정되어 있지 않습니다.",
++            hint=f"budget set --month {month} --amount <금액> 으로 설정하세요.",
++        )
++    print(f"{budget.month} 예산 {budget.amount}원")
++    return EXIT_OK
++
++
++def cmd_budget_list(args: argparse.Namespace, ctx: AppContext) -> int:
++    budgets = ctx.ledger.list_budgets()
++    if not budgets:
++        print("설정된 예산이 없습니다.")
++        return EXIT_OK
++    for budget in budgets:
++        print(f"- {budget.month}: {budget.amount}원")
++    return EXIT_OK
++
++
++def cmd_category_add(args: argparse.Namespace, ctx: AppContext) -> int:
++    name = (
++        parse_category_name(args.name)
++        if args.name is not None
++        else ask("카테고리명", parse_category_name)
++    )
++    print(f"[저장 완료] category={ctx.ledger.add_category(name)}")
++    return EXIT_OK
++
++
++def cmd_category_list(args: argparse.Namespace, ctx: AppContext) -> int:
++    for name in ctx.ledger.list_categories():
++        print(f"- {name}")
++    return EXIT_OK
++
++
++def cmd_category_remove(args: argparse.Namespace, ctx: AppContext) -> int:
++    name = args.name.strip() if args.name is not None else ask("삭제할 카테고리명", str.strip)
++    replace_with = _optional(args.replace_with, str.strip)
++    moved = ctx.recurring.remove_category(name, replace_with)
++    if moved.transactions:
++        print(f"[안내] 거래 {moved.transactions}건을 '{replace_with}' 카테고리로 옮겼습니다.")
++    if moved.rules:
++        print(f"[안내] 반복 규칙 {moved.rules}건을 '{replace_with}' 카테고리로 옮겼습니다.")
++    print(f"[삭제 완료] category={name}")
++    return EXIT_OK
++
++
++def cmd_update(args: argparse.Namespace, ctx: AppContext) -> int:
++    changes = _collect_changes(args, ctx)
++    updated = ctx.ledger.update_transaction(args.id.strip(), changes)
++    print(f"[수정 완료] id={updated.id}")
++    print("\n".join(format_transactions([updated])))
++    return EXIT_OK
++
++
++def cmd_delete(args: argparse.Namespace, ctx: AppContext) -> int:
++    deleted = ctx.ledger.delete_transaction(args.id.strip())
++    print(f"[삭제 완료] id={deleted.id} ({deleted.date} {deleted.category} {deleted.amount}원)")
++    return EXIT_OK
++
++
++def cmd_import(args: argparse.Namespace, ctx: AppContext) -> int:
++    result = import_transactions(ctx.ledger, Path(args.source))
++    print(f"[완료] imported={result.imported}, skipped={len(result.skipped)}")
++    for reason in result.skipped[:MAX_SKIP_REASONS_SHOWN]:
++        print(f"  - 건너뜀 {reason}")
++    hidden = len(result.skipped) - MAX_SKIP_REASONS_SHOWN
++    if hidden > 0:
++        print(f"  - ... 외 {hidden}건")
++    return EXIT_OK
++
++
++def cmd_export(args: argparse.Namespace, ctx: AppContext) -> int:
++    criteria = _export_criteria(args)
++    count = export_transactions(ctx.ledger, Path(args.out), criteria)
++    print(f"[완료] {args.out} ({count} records)")
++    return EXIT_OK
++
++
++def cmd_backup(args: argparse.Namespace, ctx: AppContext) -> int:
++    copied = create_backup(ctx.paths, datetime.now())
++    if not copied:
++        print("백업할 데이터 파일이 없습니다.")
++        return EXIT_OK
++    print(f"[백업 완료] {copied[0].parent} ({len(copied)} files)")
++    for path in copied:
++        print(f"- {path.name}")
++    return EXIT_OK
++
++
++def cmd_recurring_add(args: argparse.Namespace, ctx: AppContext) -> int:
++    rule = ctx.recurring.add_rule(
++        day=parse_recurring_day(args.day),
++        type_=parse_type(args.type),
++        category=args.category.strip(),
++        amount=parse_amount(args.amount),
++        memo=(args.memo or "").strip(),
++    )
++    print(f"[저장 완료] id={rule.id} (매월 {rule.day}일 {rule.category} {rule.amount}원)")
++    return EXIT_OK
++
++
++def cmd_recurring_list(args: argparse.Namespace, ctx: AppContext) -> int:
++    rules = ctx.recurring.list_rules()
++    if not rules:
++        print("등록된 반복 규칙이 없습니다.")
++        return EXIT_OK
++    print("\n".join(format_recurring_rules(rules)))
++    return EXIT_OK
++
++
++def cmd_recurring_remove(args: argparse.Namespace, ctx: AppContext) -> int:
++    removed = ctx.recurring.remove_rule(args.id.strip())
++    print(f"[삭제 완료] id={removed.id}")
++    return EXIT_OK
++
++
++def cmd_recurring_apply(args: argparse.Namespace, ctx: AppContext) -> int:
++    month = parse_month(args.month)
++    result = ctx.recurring.apply(month)
++    print(
++        f"[완료] {month} 반복 내역: created={len(result.created)}, "
++        f"already_applied={len(result.already_applied)}, failed={len(result.failed)}"
++    )
++    for tx in result.created:
++        print(f"  - 생성 {tx.id} {tx.date} {tx.category} {tx.amount}원")
++    for reason in result.failed:
++        print(f"  - 실패 {reason}")
++    return EXIT_ERROR if result.failed else EXIT_OK
++
++
++def _optional(value: str | None, parse: Any) -> Any:
++    return None if value is None else parse(value)
++
++
++def _collect_changes(args: argparse.Namespace, ctx: AppContext) -> dict[str, Any]:
++    """지정된 옵션만 골라 수정 내용으로 만든다(빈 문자열은 '비우기'로 취급)."""
++    candidates = {
++        "date": _optional(args.date, parse_date),
++        "type": _optional(args.type, parse_type),
++        "category": _optional(args.category, ctx.ledger.require_category),
++        "amount": _optional(args.amount, parse_amount),
++        "memo": _optional(args.memo, str.strip),
++        "tags": _optional(args.tags, parse_tags),
++    }
++    return {name: value for name, value in candidates.items() if value is not None}
++
++
++def _export_criteria(args: argparse.Namespace) -> SearchCriteria:
++    has_range = args.date_from is not None or args.date_to is not None
++    if args.month is not None and has_range:
++        raise ValidationError(
++            "--month 와 --from/--to 는 함께 쓸 수 없습니다.", hint="둘 중 한 가지 방식만 지정하세요."
++        )
++    if args.month is not None:
++        first_day, last_day = month_range(parse_month(args.month))
++        return SearchCriteria(date_from=first_day, date_to=last_day)
++    if has_range:
++        return SearchCriteria(
++            date_from=_optional(args.date_from, parse_date),
++            date_to=_optional(args.date_to, parse_date),
++        )
++    raise ValidationError(
++        "내보낼 기간을 지정해야 합니다.",
++        hint="--month YYYY-MM 또는 --from YYYY-MM-DD --to YYYY-MM-DD 를 지정하세요.",
++    )
+diff --git a/budget_app/models.py b/budget_app/models.py
+new file mode 100644
+index 0000000..4dfbda3
+--- /dev/null
++++ b/budget_app/models.py
+@@ -0,0 +1,251 @@
++"""데이터 구조(모델). 모두 불변(frozen) dataclass 이며 생성 시점에 스스로를 검증한다."""
++
++from __future__ import annotations
++
++import re
++from dataclasses import dataclass
++from typing import Any
++
++from .errors import ValidationError
++from .validators import (
++    TRANSACTION_TYPES,
++    parse_category_name,
++    parse_date,
++    parse_month,
++    parse_recurring_day,
++)
++
++TRANSACTION_ID_PREFIX = "TX-"
++RECURRING_ID_PREFIX = "RC-"
++EXPENSE = "expense"
++INCOME = "income"
++
++_ID_NUMBER_PATTERN = re.compile(r"[A-Z]+-(\d+)")
++
++
++def format_transaction_id(sequence: int) -> str:
++    return f"{TRANSACTION_ID_PREFIX}{sequence:06d}"
++
++
++def format_recurring_id(sequence: int) -> str:
++    return f"{RECURRING_ID_PREFIX}{sequence:04d}"
++
++
++def id_number(identifier: str) -> int:
++    """'TX-000012' -> 12. 형식이 다르면 0."""
++    matched = _ID_NUMBER_PATTERN.fullmatch(identifier)
++    return int(matched.group(1)) if matched else 0
++
++
++def _validate_money_fields(type_: str, amount: int, category: str) -> None:
++    if type_ not in TRANSACTION_TYPES:
++        raise ValidationError(
++            f"허용되지 않은 타입입니다: {type_}", hint="income 또는 expense 를 사용하세요."
++        )
++    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
++        raise ValidationError("금액은 0보다 큰 정수여야 합니다.", hint="예: 15000")
++    parse_category_name(category)
++
++
++@dataclass(frozen=True)
++class TransactionInput:
++    """아직 id 가 없는 거래(저장 요청)."""
++
++    type: str
++    date: str
++    amount: int
++    category: str
++    memo: str = ""
++    tags: tuple[str, ...] = ()
++
++    def __post_init__(self) -> None:
++        _validate_money_fields(self.type, self.amount, self.category)
++        parse_date(self.date)
++
++
++@dataclass(frozen=True)
++class Transaction:
++    """저장된 거래 1건."""
++
++    id: str
++    type: str
++    date: str
++    amount: int
++    category: str
++    memo: str = ""
++    tags: tuple[str, ...] = ()
++
++    def __post_init__(self) -> None:
++        _validate_money_fields(self.type, self.amount, self.category)
++        parse_date(self.date)
++
++    @property
++    def month(self) -> str:
++        return self.date[:7]
++
++    @property
++    def sort_key(self) -> tuple[str, int]:
++        """최신순 정렬 기준: 날짜가 같으면 나중에 만든 id 가 더 최신이다."""
++        return self.date, id_number(self.id)
++
++    def to_dict(self) -> dict[str, Any]:
++        return {
++            "id": self.id,
++            "type": self.type,
++            "date": self.date,
++            "amount": self.amount,
++            "category": self.category,
++            "memo": self.memo,
++            "tags": list(self.tags),
++        }
++
++    @classmethod
++    def from_dict(cls, raw: dict[str, Any]) -> Transaction:
++        return cls(
++            id=str(raw["id"]),
++            type=raw["type"],
++            date=raw["date"],
++            amount=raw["amount"],
++            category=raw["category"],
++            memo=str(raw.get("memo", "")),
++            tags=tuple(str(tag) for tag in raw.get("tags", ())),
++        )
++
++    @classmethod
++    def from_input(cls, tx_id: str, data: TransactionInput) -> Transaction:
++        return cls(
++            id=tx_id,
++            type=data.type,
++            date=data.date,
++            amount=data.amount,
++            category=data.category,
++            memo=data.memo,
++            tags=data.tags,
++        )
++
++
++@dataclass(frozen=True)
++class Budget:
++    """월 예산."""
++
++    month: str
++    amount: int
++
++    def __post_init__(self) -> None:
++        parse_month(self.month)
++        if isinstance(self.amount, bool) or not isinstance(self.amount, int) or self.amount <= 0:
++            raise ValidationError("예산은 0보다 큰 정수여야 합니다.", hint="예: --amount 500000")
++
++    def to_dict(self) -> dict[str, Any]:
++        return {"month": self.month, "amount": self.amount}
++
++    @classmethod
++    def from_dict(cls, raw: dict[str, Any]) -> Budget:
++        return cls(month=raw["month"], amount=raw["amount"])
++
++
++@dataclass(frozen=True)
++class RecurringRule:
++    """매월 같은 날 반복되는 거래 규칙(월급, 월세 등)."""
++
++    id: str
++    day: int
++    type: str
++    amount: int
++    category: str
++    memo: str = ""
++
++    def __post_init__(self) -> None:
++        _validate_money_fields(self.type, self.amount, self.category)
++        parse_recurring_day(str(self.day))
++
++    @property
++    def marker_tag(self) -> str:
++        """이 규칙으로 생성된 거래에 붙는 태그(중복 생성 방지에 사용)."""
++        return f"recurring:{self.id}"
++
++    def to_dict(self) -> dict[str, Any]:
++        return {
++            "id": self.id,
++            "day": self.day,
++            "type": self.type,
++            "amount": self.amount,
++            "category": self.category,
++            "memo": self.memo,
++        }
++
++    @classmethod
++    def from_dict(cls, raw: dict[str, Any]) -> RecurringRule:
++        return cls(
++            id=str(raw["id"]),
++            day=raw["day"],
++            type=raw["type"],
++            amount=raw["amount"],
++            category=raw["category"],
++            memo=str(raw.get("memo", "")),
++        )
++
++
++@dataclass(frozen=True)
++class SearchCriteria:
++    """검색 조건. None 인 항목은 조건에서 제외한다."""
++
++    date_from: str | None = None
++    date_to: str | None = None
++    category: str | None = None
++    type: str | None = None
++    keyword: str | None = None
++    tag: str | None = None
++
++    def __post_init__(self) -> None:
++        if self.date_from and self.date_to and self.date_from > self.date_to:
++            raise ValidationError(
++                f"시작일({self.date_from})이 종료일({self.date_to})보다 늦습니다.",
++                hint="--from 은 --to 보다 같거나 빠른 날짜여야 합니다.",
++            )
++
++    def matches(self, tx: Transaction) -> bool:
++        if self.date_from and tx.date < self.date_from:
++            return False
++        if self.date_to and tx.date > self.date_to:
++            return False
++        if self.category and tx.category != self.category:
++            return False
++        if self.type and tx.type != self.type:
++            return False
++        if self.keyword and self.keyword.lower() not in tx.memo.lower():
++            return False
++        if self.tag and self.tag not in tx.tags:
++            return False
++        return True
++
++
++@dataclass(frozen=True)
++class MonthlySummary:
++    """월별 요약 결과."""
++
++    month: str
++    count: int
++    total_income: int
++    total_expense: int
++    top_expenses: tuple[tuple[str, int], ...]
++    budget: int | None = None
++
++    @property
++    def has_data(self) -> bool:
++        return self.count > 0
++
++    @property
++    def balance(self) -> int:
++        return self.total_income - self.total_expense
++
++    @property
++    def usage_rate(self) -> float | None:
++        """예산 대비 지출 사용률(%). 예산이 없으면 None."""
++        if self.budget is None:
++            return None
++        return self.total_expense / self.budget * 100
++
++    @property
++    def is_over_budget(self) -> bool:
++        return self.budget is not None and self.total_expense > self.budget
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+new file mode 100644
+index 0000000..dfa3f44
+--- /dev/null
++++ b/tests/test_cli.py
+@@ -0,0 +1,364 @@
++"""진입점(main)을 통한 종단 간(E2E) 테스트: 명령 → 파일 저장 → 출력/종료 코드."""
++
++from __future__ import annotations
++
++import subprocess
++import sys
++import unittest
++from pathlib import Path
++from unittest import mock
++
++from budget_app.decorators import handle_errors, log_call, timed
++from budget_app.formatter import display_width, format_table, pad
++
++from .helpers import DataDirTestCase
++
++PROJECT_ROOT = Path(__file__).resolve().parent.parent
++LUNCH = ("2024-01-15", "expense", "food", "15000", "점심", "meal")
++SALARY = ("2024-01-14", "income", "salary", "3000000", "", "")
++RENT = ("2024-01-05", "expense", "rent", "150000", "월세", "")
++
++
++class CliFlowTests(DataDirTestCase):
++    def add(self, *answers: str) -> None:
++        self.assertEqual(self.run_cli("add", inputs=answers).code, 0)
++
++    def test_add_prints_generated_id_and_persists(self) -> None:
++        result = self.run_cli("add", inputs=LUNCH)
++
++        self.assertEqual(result.code, 0)
++        self.assertIn("[저장 완료] id=TX-000001", result.out)
++        self.assertIn('"memo": "점심"', (self.data_dir / "transactions.jsonl").read_text("utf-8"))
++
++    def test_add_reprompts_until_each_field_is_valid(self) -> None:
++        answers = ("2024-13-40", "2024-01-15", "gift", "expense", "nope", "food", "0", "15000", "", "")
++
++        result = self.run_cli("add", inputs=answers)
++
++        self.assertEqual(result.code, 0)
++        self.assertEqual(result.err.count("[오류]"), 4)
++        self.assertIn("[힌트] 예: 2024-01-15", result.err)
++
++    def test_add_cancelled_by_end_of_input_saves_nothing(self) -> None:
++        result = self.run_cli("add", inputs=("2024-01-15", "expense"))
++
++        self.assertEqual(result.code, 1)
++        self.assertIn("[오류]", result.err)
++        self.assertEqual((self.data_dir / "transactions.jsonl").read_text("utf-8"), "")
++
++    def test_list_shows_newest_first_with_limit(self) -> None:
++        for answers in (RENT, LUNCH, SALARY):
++            self.add(*answers)
++
++        result = self.run_cli("list", "--limit", "2")
++
++        rows = [line for line in result.out.splitlines() if line.startswith("TX-")]
++        self.assertEqual([row.split(" | ")[1] for row in rows], ["2024-01-15", "2024-01-14"])
++
++    def test_list_on_empty_data_and_invalid_limit(self) -> None:
++        self.assertIn("거래 내역이 없습니다", self.run_cli("list").out)
++        self.assertEqual(self.run_cli("list", "--limit", "0").code, 1)
++
++    def test_search_by_options(self) -> None:
++        for answers in (RENT, LUNCH, SALARY):
++            self.add(*answers)
++
++        by_keyword = self.run_cli("search", "--q", "점심")
++        by_range = self.run_cli("search", "--from", "2024-01-10", "--to", "2024-01-31", "--type", "income")
++        nothing = self.run_cli("search", "--tag", "none")
++        reversed_range = self.run_cli("search", "--from", "2024-02-01", "--to", "2024-01-01")
++
++        self.assertIn("(총 1건)", by_keyword.out)
++        self.assertIn("salary", by_range.out)
++        self.assertNotIn("food", by_range.out)
++        self.assertIn("조건에 맞는 거래가 없습니다", nothing.out)
++        self.assertEqual(reversed_range.code, 1)
++
++    def test_budget_and_summary_with_warning(self) -> None:
++        for answers in (RENT, LUNCH, SALARY):
++            self.add(*answers)
++
++        saved = self.run_cli("budget", "set", "--month", "2024-01", "--amount", "100000")
++        summary = self.run_cli("summary", "--month", "2024-01", "--top", "1")
++
++        self.assertIn("[저장 완료] 2024-01 예산 100000원", saved.out)
++        for expected in ("총 수입: 3000000원", "총 지출: 165000원", "잔액: 2835000원",
++                         "사용률 165.0%", "[경고] 예산을 65000원 초과", "1) rent 150000원"):
++            self.assertIn(expected, summary.out)
++        self.assertNotIn("food", summary.out)
++        self.assertIn("2024-01 예산 100000원", self.run_cli("budget", "show", "--month", "2024-01").out)
++        self.assertIn("- 2024-01: 100000원", self.run_cli("budget", "list").out)
++        self.assertEqual(self.run_cli("budget", "show", "--month", "2030-01").code, 1)
++
++    def test_summary_without_data_says_so(self) -> None:
++        result = self.run_cli("summary", "--month", "2020-01")
++
++        self.assertEqual(result.code, 0)
++        self.assertIn("데이터 없음", result.out)
++
++    def test_category_commands(self) -> None:
++        added = self.run_cli("category", "add", inputs=("hobby",))
++        listed = self.run_cli("category", "list")
++        self.add("2024-01-15", "expense", "hobby", "5000", "", "")
++        blocked = self.run_cli("category", "remove", "--name", "hobby")
++        moved = self.run_cli("category", "remove", "--name", "hobby", "--replace-with", "etc")
++
++        self.assertIn("[저장 완료] category=hobby", added.out)
++        self.assertIn("- hobby", listed.out)
++        self.assertEqual(blocked.code, 1)
++        self.assertIn("1건을 'etc' 카테고리로", moved.out)
++        self.assertNotIn("hobby", self.run_cli("category", "list").out)
++
++    def test_update_and_delete_by_id(self) -> None:
++        self.add(*LUNCH)
++
++        updated = self.run_cli("update", "--id", "TX-000001", "--amount", "18000", "--memo", "")
++        missing_update = self.run_cli("update", "--id", "TX-000404", "--amount", "1")
++        deleted = self.run_cli("delete", "--id", "TX-000001")
++        missing_delete = self.run_cli("delete", "--id", "TX-000001")
++
++        self.assertIn("[수정 완료] id=TX-000001", updated.out)
++        self.assertIn("18000", updated.out)
++        self.assertNotIn("점심", updated.out)
++        self.assertEqual(missing_update.code, 1)
++        self.assertIn("[삭제 완료] id=TX-000001", deleted.out)
++        self.assertEqual(missing_delete.code, 1)
++        self.assertIn("없는 데이터", missing_delete.err)
++        self.assertIn("[힌트]", missing_delete.err)
++
++    def test_export_and_import_report_counts(self) -> None:
++        for answers in (RENT, LUNCH, SALARY):
++            self.add(*answers)
++        target = self.work_dir / "export.csv"
++
++        exported = self.run_cli("export", "--out", str(target), "--month", "2024-01")
++        imported = self.run_cli("import", "--from", str(target))
++        no_period = self.run_cli("export", "--out", str(target))
++        both = self.run_cli("export", "--out", str(target), "--month", "2024-01", "--from", "2024-01-01")
++
++        self.assertIn("(3 records)", exported.out)
++        self.assertIn("[완료] imported=3, skipped=0", imported.out)
++        self.assertEqual((no_period.code, both.code), (1, 1))
++        self.assertEqual(self.run_cli("import", "--from", "missing.csv").code, 1)
++
++    def test_recurring_and_backup_commands(self) -> None:
++        added = self.run_cli("recurring", "add", "--day", "25", "--type", "income",
++                             "--category", "salary", "--amount", "3000000", "--memo", "월급")
++        applied = self.run_cli("recurring", "apply", "--month", "2024-03")
++        again = self.run_cli("recurring", "apply", "--month", "2024-03")
++        backup = self.run_cli("backup")
++
++        self.assertIn("id=RC-0001", added.out)
++        self.assertIn("created=1", applied.out)
++        self.assertIn("created=0, already_applied=1", again.out)
++        self.assertIn("RC-0001", self.run_cli("recurring", "list").out)
++        self.assertIn("[백업 완료]", backup.out)
++        self.assertEqual(self.run_cli("recurring", "remove", "--id", "RC-0001").code, 0)
++
++    def test_empty_states_are_explained(self) -> None:
++        self.assertIn("설정된 예산이 없습니다", self.run_cli("budget", "list").out)
++        self.assertIn("등록된 반복 규칙이 없습니다", self.run_cli("recurring", "list").out)
++
++    def test_budget_near_limit_shows_caution_and_income_only_month_has_no_ranking(self) -> None:
++        self.add(*LUNCH)
++        self.add("2024-02-01", "income", "salary", "100", "", "")
++        self.run_cli("budget", "set", "--month", "2024-01", "--amount", "16000")
++
++        near_limit = self.run_cli("summary", "--month", "2024-01")
++        income_only = self.run_cli("summary", "--month", "2024-02")
++
++        self.assertIn("[주의] 예산의 80% 이상", near_limit.out)
++        self.assertNotIn("[경고]", near_limit.out)
++        self.assertIn("(지출 내역 없음)", income_only.out)
++
++    def test_category_add_by_option_and_import_skip_reasons(self) -> None:
++        source = self.work_dir / "in.csv"
++        bad_rows = "".join(f"2024-01-{day:02d},expense,nope,1,,\n" for day in range(1, 13))
++        source.write_text("date,type,category,amount,memo,tags\n" + bad_rows, encoding="utf-8")
++
++        added = self.run_cli("category", "add", "--name", "hobby")
++        imported = self.run_cli("import", "--from", str(source))
++
++        self.assertIn("category=hobby", added.out)
++        self.assertIn("imported=0, skipped=12", imported.out)
++        self.assertIn("건너뜀 2행", imported.out)
++        self.assertIn("외 2건", imported.out)
++
++    def test_export_by_date_range_and_recurring_failure_report(self) -> None:
++        for answers in (RENT, LUNCH):
++            self.add(*answers)
++        target = self.work_dir / "range.csv"
++        self.run_cli("category", "add", "--name", "gym")
++        self.run_cli("recurring", "add", "--day", "1", "--type", "expense",
++                     "--category", "gym", "--amount", "50000")
++        blocked = self.run_cli("category", "remove", "--name", "gym")
++        (self.data_dir / "categories.jsonl").write_text('{"name": "food"}\n', encoding="utf-8")
++
++        exported = self.run_cli("export", "--out", str(target), "--from", "2024-01-10")
++        applied = self.run_cli("recurring", "apply", "--month", "2024-01")
++
++        self.assertEqual(blocked.code, 1)
++        self.assertIn("반복 규칙이 1건", blocked.err)
++        self.assertIn("(1 records)", exported.out)
++        self.assertEqual(applied.code, 1)
++        self.assertIn("failed=1", applied.out)
++        self.assertIn("실패 RC-0001", applied.out)
++
++    def test_category_replacement_also_moves_recurring_rules(self) -> None:
++        self.run_cli("category", "add", "--name", "gym")
++        self.run_cli("recurring", "add", "--day", "1", "--type", "expense",
++                     "--category", "gym", "--amount", "50000")
++
++        removed = self.run_cli("category", "remove", "--name", "gym", "--replace-with", "etc")
++        applied = self.run_cli("recurring", "apply", "--month", "2024-01")
++
++        self.assertIn("반복 규칙 1건을 'etc' 카테고리로", removed.out)
++        self.assertEqual(applied.code, 0)
++        self.assertIn("etc 50000원", applied.out)
++
++    def test_hostile_values_are_rejected_as_validation_errors(self) -> None:
++        huge = "9" * 5000
++        for argv in (
++            ["budget", "set", "--month", "2024-01", "--amount", huge],
++            ["list", "--limit", huge],
++            ["budget", "set", "--month", "2024-01", "--amount", "١٢٣"],
++            ["budget", "set", "--month", "2024-01", "--amount", "1,5,0"],
++        ):
++            with self.subTest(argv=argv[:3]):
++                result = self.run_cli(*argv)
++                self.assertEqual(result.code, 1)
++                self.assertIn("[힌트]", result.err)
++
++    def test_control_characters_in_memo_cannot_break_the_table(self) -> None:
++        self.add(*LUNCH)
++        self.run_cli("update", "--id", "TX-000001", "--memo", "a\nb\x1b[31mred")
++
++        listed = self.run_cli("list")
++
++        self.assertEqual(len(listed.out.splitlines()), 3)
++        self.assertNotIn("\x1b", listed.out)
++
++    def test_unreadable_data_files_are_data_errors_not_unexpected_errors(self) -> None:
++        self.add(*LUNCH)
++        target = self.data_dir / "transactions.jsonl"
++        broken_contents = (
++            b"\xff\xfe\n",
++            b'{"id": "TX-000001", "type": "expense", "date": 5, "amount": 1, "category": "food"}\n',
++            b'{"id": "TX-000001", "type": "expense", "date": "2024-01-01", "amount": 1, "category": ["a"]}\n',
++            b"[1, 2]\n",
++        )
++        for content in broken_contents:
++            with self.subTest(content=content):
++                target.write_bytes(content)
++                result = self.run_cli("list")
++                self.assertEqual(result.code, 1)
++                self.assertIn("저장 파일", result.err)
++
++    def test_every_command_supports_help(self) -> None:
++        commands = (
++            [], ["add"], ["list"], ["search"], ["summary"], ["update"], ["delete"], ["import"],
++            ["export"], ["backup"], ["budget"], ["budget", "set"], ["category"],
++            ["category", "remove"], ["recurring"], ["recurring", "apply"],
++        )
++        for command in commands:
++            with self.subTest(command=command):
++                result = self.run_cli(*command, "--help")
++                self.assertEqual(result.code, 0)
++                self.assertIn("usage:", result.out)
++        self.assertFalse(self.data_dir.exists())
++
++    def test_usage_errors_exit_with_2_and_hint(self) -> None:
++        for argv in (["unknown"], [], ["delete"], ["list", "--lim", "3"]):
++            with self.subTest(argv=argv):
++                result = self.run_cli(*argv)
++                self.assertEqual(result.code, 2)
++                self.assertIn("[오류]", result.err)
++                self.assertIn("[힌트]", result.err)
++
++    def test_corrupted_data_file_is_reported_without_traceback(self) -> None:
++        self.add(*LUNCH)
++        (self.data_dir / "transactions.jsonl").write_text("{broken\n", encoding="utf-8")
++
++        result = self.run_cli("list")
++
++        self.assertEqual(result.code, 1)
++        self.assertIn("1번째 줄", result.err)
++        self.assertNotIn("Traceback", result.err)
++
++    def test_data_dir_option_also_works_after_the_command(self) -> None:
++        other = self.work_dir / "other"
++
++        result = self.run_cli("category", "list", "--data-dir", str(other))
++
++        self.assertEqual(result.code, 0)
++        self.assertTrue((other / "categories.jsonl").exists())
++
++    def test_verbose_prints_log_and_elapsed_time(self) -> None:
++        result = self.run_cli("list", "--verbose")
++
++        self.assertIn("[log] 시작: BudgetService.list_recent", result.err)
++        self.assertIn("소요 시간", result.err)
++
++
++class ProcessTests(DataDirTestCase):
++    def test_module_entry_point_returns_exit_codes(self) -> None:
++        def run(*argv: str) -> subprocess.CompletedProcess:
++            return subprocess.run(
++                [sys.executable, "-m", "budget_app", "--data-dir", str(self.data_dir), *argv],
++                cwd=PROJECT_ROOT, capture_output=True, text=True, encoding="utf-8", check=False,
++            )
++
++        ok = run("category", "list")
++        failed = run("delete", "--id", "TX-000001")
++
++        self.assertEqual(ok.returncode, 0)
++        self.assertIn("- food", ok.stdout)
++        self.assertEqual(failed.returncode, 1)
++        self.assertNotIn("Traceback", failed.stderr)
++
++
++class DecoratorAndFormatterTests(unittest.TestCase):
++    def test_handle_errors_converts_exceptions_to_exit_codes(self) -> None:
++        def raising(error: BaseException):
++            @handle_errors
++            def command() -> int:
++                raise error
++            return command
++
++        with mock.patch("sys.stderr"):
++            self.assertEqual(raising(KeyboardInterrupt())(), 130)
++            self.assertEqual(raising(PermissionError(13, "Permission denied", "x"))(), 1)
++            self.assertEqual(raising(RuntimeError("boom"))(), 3)
++        self.assertEqual(handle_errors(lambda: 0)(), 0)
++
++    def test_decorators_preserve_function_identity_and_result(self) -> None:
++        @log_call
++        @timed
++        def double(value: int) -> int:
++            """두 배."""
++            return value * 2
++
++        self.assertEqual(double(4), 8)
++        self.assertEqual((double.__name__, double.__doc__), ("double", "두 배."))
++
++    def test_log_call_reraises_after_logging(self) -> None:
++        @log_call
++        def fail() -> None:
++            raise ValueError("x")
++
++        with self.assertLogs("budget_app", level="DEBUG") as logs, self.assertRaises(ValueError):
++            fail()
++        self.assertTrue(any("실패" in line for line in logs.output))
++
++    def test_table_alignment_counts_korean_as_double_width(self) -> None:
++        self.assertEqual(display_width("점심a"), 5)
++        self.assertEqual(pad("점심", 6), "점심  ")
++        self.assertEqual(pad("15", 5, align_right=True), "   15")
++
++        lines = format_table(("이름", "금액"), [("식비", "100"), ("rent", "20000")], frozenset({1}))
++
++        self.assertEqual(len({display_width(line) for line in lines}), 1)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_services.py b/tests/test_services.py
+new file mode 100644
+index 0000000..e5620e9
+--- /dev/null
++++ b/tests/test_services.py
+@@ -0,0 +1,306 @@
++from __future__ import annotations
++
++import unicodedata
++import unittest
++from datetime import datetime
++
++from budget_app.backup import create_backup
++from budget_app.csv_io import export_transactions, import_transactions
++from budget_app.errors import BudgetAppError, DataFileError, NotFoundError, ValidationError
++from budget_app.models import SearchCriteria
++
++from .helpers import DataDirTestCase, expense, income
++
++
++class LedgerTests(DataDirTestCase):
++    def setUp(self) -> None:
++        super().setUp()
++        self.ctx = self.app()
++        self.ledger = self.ctx.ledger
++
++    def seed(self) -> None:
++        self.ledger.add_transactions(
++            [
++                expense("2024-01-12", 20000, "transport"),
++                income("2024-01-14", 3000000),
++                expense("2024-01-15", 15000, memo="회사 점심", tags=("meal",)),
++                expense("2024-01-05", 150000, "rent", memo="월세"),
++                expense("2024-01-20", 30000, memo="저녁", tags=("meal", "friends")),
++                expense("2024-02-01", 9000),
++            ]
++        )
++
++    def test_first_run_creates_files_and_default_categories(self) -> None:
++        self.assertTrue(self.ctx.notices)
++        self.assertIn("food", self.ledger.list_categories())
++        for path in (self.ctx.paths.transactions, self.ctx.paths.categories, self.ctx.paths.budgets):
++            self.assertTrue(path.exists())
++        self.assertEqual(self.app().notices, ())
++
++    def test_add_rejects_unregistered_category(self) -> None:
++        with self.assertRaises(ValidationError) as caught:
++            self.ledger.add_transaction(expense("2024-01-01", 1000, "unknown"))
++
++        self.assertIn("category add", caught.exception.hint)
++        self.assertEqual(self.ledger.list_recent(10), [])
++
++    def test_bulk_add_is_all_or_nothing_on_validation(self) -> None:
++        with self.assertRaises(ValidationError):
++            self.ledger.add_transactions([expense("2024-01-01", 1), expense("2024-01-02", 2, "nope")])
++
++        self.assertEqual(self.ledger.list_recent(10), [])
++
++    def test_list_recent_is_newest_first_and_limited(self) -> None:
++        self.seed()
++
++        recent = self.ledger.list_recent(3)
++
++        self.assertEqual([tx.date for tx in recent], ["2024-02-01", "2024-01-20", "2024-01-15"])
++
++    def test_same_day_transactions_show_latest_id_first(self) -> None:
++        self.ledger.add_transactions([expense("2024-01-01", 1), expense("2024-01-01", 2)])
++
++        self.assertEqual([tx.amount for tx in self.ledger.list_recent(2)], [2, 1])
++
++    def test_search_combines_conditions_newest_first(self) -> None:
++        self.seed()
++
++        by_tag = self.ledger.search(SearchCriteria(tag="meal"))
++        by_range = self.ledger.search(
++            SearchCriteria(date_from="2024-01-10", date_to="2024-01-15", type="expense")
++        )
++        limited = self.ledger.search(SearchCriteria(category="food"), limit=1)
++
++        self.assertEqual([tx.date for tx in by_tag], ["2024-01-20", "2024-01-15"])
++        self.assertEqual([tx.date for tx in by_range], ["2024-01-15", "2024-01-12"])
++        self.assertEqual([tx.date for tx in limited], ["2024-02-01"])
++        self.assertEqual(self.ledger.search(SearchCriteria(keyword="없는말")), [])
++
++    def test_update_changes_only_given_fields(self) -> None:
++        self.seed()
++
++        updated = self.ledger.update_transaction("TX-000003", {"amount": 18000, "tags": ()})
++
++        stored = self.ledger.search(SearchCriteria(keyword="회사"))[0]
++        self.assertEqual(stored, updated)
++        self.assertEqual((stored.amount, stored.tags, stored.memo), (18000, (), "회사 점심"))
++        self.assertEqual(len(self.ledger.list_recent(100)), 6)
++
++    def test_update_failures_leave_data_untouched(self) -> None:
++        self.seed()
++        before = self.ctx.paths.transactions.read_text(encoding="utf-8")
++
++        with self.assertRaises(NotFoundError):
++            self.ledger.update_transaction("TX-999999", {"amount": 1})
++        with self.assertRaises(ValidationError):
++            self.ledger.update_transaction("TX-000001", {})
++        with self.assertRaises(ValidationError):
++            self.ledger.update_transaction("TX-000001", {"category": "unknown"})
++        with self.assertRaises(ValidationError):
++            self.ledger.update_transaction("TX-000001", {"amount": -1})
++        with self.assertRaises(ValidationError):
++            self.ledger.update_transaction("TX-000001", {"id": "TX-000002"})
++
++        self.assertEqual(self.ctx.paths.transactions.read_text(encoding="utf-8"), before)
++
++    def test_delete_removes_one_and_unknown_id_is_not_found(self) -> None:
++        self.seed()
++
++        deleted = self.ledger.delete_transaction("TX-000001")
++
++        self.assertEqual(deleted.category, "transport")
++        self.assertEqual(len(self.ledger.list_recent(100)), 5)
++        with self.assertRaises(NotFoundError) as caught:
++            self.ledger.delete_transaction("TX-000001")
++        self.assertIn("없는 데이터", caught.exception.message)
++
++    def test_summary_totals_and_top_categories(self) -> None:
++        self.seed()
++
++        summary = self.ledger.summarize("2024-01", top=2)
++
++        self.assertEqual((summary.count, summary.total_income, summary.total_expense), (5, 3000000, 215000))
++        self.assertEqual(summary.balance, 2785000)
++        self.assertEqual(summary.top_expenses, (("rent", 150000), ("food", 45000)))
++        self.assertIsNone(summary.budget)
++
++    def test_summary_of_empty_month_has_no_data(self) -> None:
++        self.seed()
++
++        self.assertFalse(self.ledger.summarize("2023-12", top=3).has_data)
++
++    def test_budget_is_persisted_and_reflected_in_summary(self) -> None:
++        self.seed()
++        self.ledger.set_budget("2024-01", 500000)
++        self.ledger.set_budget("2024-01", 200000)
++
++        summary = self.app().ledger.summarize("2024-01", top=3)
++
++        self.assertEqual(summary.budget, 200000)
++        self.assertAlmostEqual(summary.usage_rate or 0, 107.5)
++        self.assertTrue(summary.is_over_budget)
++        self.assertEqual(len(self.ledger.list_budgets()), 1)
++
++    def test_category_add_rejects_duplicates(self) -> None:
++        self.assertEqual(self.ledger.add_category(" hobby "), "hobby")
++        with self.assertRaises(ValidationError):
++            self.ledger.add_category("hobby")
++
++    def test_category_in_use_cannot_be_removed_without_replacement(self) -> None:
++        self.seed()
++
++        with self.assertRaises(ValidationError) as caught:
++            self.ledger.remove_category("food")
++
++        self.assertIn("--replace-with", caught.exception.hint)
++        self.assertIn("food", self.ledger.list_categories())
++
++    def test_category_removal_with_replacement_moves_transactions(self) -> None:
++        self.seed()
++
++        moved = self.ledger.remove_category("food", replace_with="etc")
++
++        self.assertEqual(moved, 3)
++        self.assertNotIn("food", self.ledger.list_categories())
++        self.assertEqual(len(self.ledger.search(SearchCriteria(category="etc"))), 3)
++
++    def test_category_removal_guards(self) -> None:
++        self.assertEqual(self.ledger.remove_category("shopping"), 0)
++        with self.assertRaises(ValidationError):
++            self.ledger.remove_category("shopping")
++        with self.assertRaises(ValidationError):
++            self.ledger.remove_category("food", replace_with="food")
++        with self.assertRaises(ValidationError):
++            self.ledger.remove_category("food", replace_with="unknown")
++
++
++class CsvTransferTests(DataDirTestCase):
++    def setUp(self) -> None:
++        super().setUp()
++        self.ledger = self.app().ledger
++        self.csv_path = self.work_dir / "data.csv"
++
++    def test_export_then_import_round_trips(self) -> None:
++        self.ledger.add_transactions(
++            [
++                expense("2024-01-15", 15000, memo='쉼표, "따옴표" 메모', tags=("meal", "work")),
++                income("2024-01-14", 3000000),
++                expense("2024-02-01", 9000),
++            ]
++        )
++
++        exported = export_transactions(
++            self.ledger, self.csv_path, SearchCriteria(date_from="2024-01-01", date_to="2024-01-31")
++        )
++        result = import_transactions(self.ledger, self.csv_path)
++
++        self.assertEqual(exported, 2)
++        self.assertEqual((result.imported, result.skipped), (2, ()))
++        self.assertTrue(self.csv_path.read_text(encoding="utf-8").startswith("date,type,category,amount,memo,tags"))
++        copies = self.ledger.search(SearchCriteria(keyword="따옴표"))
++        self.assertEqual(len(copies), 2)
++        self.assertEqual(copies[0].tags, ("meal", "work"))
++
++    def test_import_skips_invalid_rows_with_reasons(self) -> None:
++        self.csv_path.write_text(
++            "date,type,category,amount,memo,tags\n"
++            "2024-01-15,expense,food,15000,점심,meal\n"
++            "2024-13-40,expense,food,15000,,\n"
++            "2024-01-16,expense,unknown,15000,,\n"
++            "2024-01-17,expense,food,-1,,\n"
++            "2024-01-18,income,salary,100\n",
++            encoding="utf-8",
++        )
++
++        result = import_transactions(self.ledger, self.csv_path)
++
++        self.assertEqual(result.imported, 2)
++        self.assertEqual([reason.split(":")[0] for reason in result.skipped], ["3행", "4행", "5행"])
++
++    def test_import_accepts_excel_bom_and_optional_columns_missing(self) -> None:
++        self.csv_path.write_text(
++            "date,type,category,amount\n2024-01-15,expense,food,15000\n", encoding="utf-8-sig"
++        )
++
++        self.assertEqual(import_transactions(self.ledger, self.csv_path).imported, 1)
++
++    def test_import_tolerates_header_case_and_decomposed_korean(self) -> None:
++        self.ledger.add_category("식비")
++        decomposed = unicodedata.normalize("NFD", "식비")
++        self.csv_path.write_text(
++            f"Date, Type ,CATEGORY,amount\n2024-01-15,expense,{decomposed},15000\n", encoding="utf-8"
++        )
++
++        result = import_transactions(self.ledger, self.csv_path)
++
++        self.assertEqual((result.imported, result.skipped), (1, ()))
++        self.assertEqual(self.ledger.list_recent(1)[0].category, "식비")
++
++    def test_import_rejects_bad_files(self) -> None:
++        with self.assertRaises(NotFoundError):
++            import_transactions(self.ledger, self.work_dir / "none.csv")
++
++        self.csv_path.write_text("date,type,amount\n2024-01-15,expense,1\n", encoding="utf-8")
++        with self.assertRaises(DataFileError) as caught:
++            import_transactions(self.ledger, self.csv_path)
++        self.assertIn("category", caught.exception.message)
++
++        self.csv_path.write_bytes("date,type,category,amount\n2024-01-15,expense,food,1,점심\n".encode("cp949"))
++        with self.assertRaises(DataFileError):
++            import_transactions(self.ledger, self.csv_path)
++
++
++class RecurringAndBackupTests(DataDirTestCase):
++    def setUp(self) -> None:
++        super().setUp()
++        self.ctx = self.app()
++
++    def test_apply_creates_once_and_clamps_day_to_month_end(self) -> None:
++        rule = self.ctx.recurring.add_rule(31, "expense", "rent", 500000, "월세")
++        self.ctx.recurring.add_rule(25, "income", "salary", 3000000, "월급")
++
++        first = self.ctx.recurring.apply("2024-02")
++        second = self.ctx.recurring.apply("2024-02")
++
++        self.assertEqual([tx.date for tx in first.created], ["2024-02-29", "2024-02-25"])
++        self.assertEqual(first.created[0].tags, (rule.marker_tag,))
++        self.assertEqual((len(second.created), len(second.already_applied)), (0, 2))
++        self.assertEqual(len(self.ctx.recurring.apply("2024-03").created), 2)
++
++    def test_rule_with_removed_category_is_reported_not_crashed(self) -> None:
++        self.ctx.ledger.add_category("gym")
++        self.ctx.recurring.add_rule(1, "expense", "gym", 50000, "")
++        self.ctx.ledger.remove_category("gym")
++
++        result = self.ctx.recurring.apply("2024-01")
++
++        self.assertEqual((len(result.created), len(result.failed)), (0, 1))
++
++    def test_rule_management(self) -> None:
++        with self.assertRaises(ValidationError):
++            self.ctx.recurring.add_rule(1, "expense", "unknown", 1, "")
++        rule = self.ctx.recurring.add_rule(1, "expense", "rent", 1, "")
++
++        self.assertEqual(self.ctx.recurring.remove_rule(rule.id), rule)
++        self.assertEqual(self.ctx.recurring.list_rules(), [])
++        with self.assertRaises(NotFoundError):
++            self.ctx.recurring.remove_rule(rule.id)
++        self.assertEqual(self.ctx.recurring.add_rule(1, "expense", "rent", 1, "").id, "RC-0002")
++
++    def test_backup_copies_data_files_into_timestamped_folder(self) -> None:
++        self.ctx.ledger.add_transaction(expense("2024-01-01", 1000))
++        moment = datetime(2024, 1, 31, 23, 59, 58)
++
++        copied = create_backup(self.ctx.paths, moment)
++
++        self.assertEqual(copied[0].parent.name, "20240131-235958")
++        self.assertEqual(
++            (copied[0].parent / "transactions.jsonl").read_text(encoding="utf-8"),
++            self.ctx.paths.transactions.read_text(encoding="utf-8"),
++        )
++        with self.assertRaises(BudgetAppError):
++            create_backup(self.ctx.paths, moment)
++
++
++if __name__ == "__main__":
++    unittest.main()

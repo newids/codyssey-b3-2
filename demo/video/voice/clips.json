@@ -1,0 +1,271 @@
+{
+ "model": "supertonic-3",
+ "clips": [
+  {
+   "file": "01.ogg",
+   "text": "코드 파일을 여섯 개 고쳤습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.821
+  },
+  {
+   "file": "02.ogg",
+   "text": "그런데 남긴 말은 수정, 한마디뿐입니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.402
+  },
+  {
+   "file": "03.ogg",
+   "text": "이 설명을 에이아이가 대신 쓰게 해 봅니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.411
+  },
+  {
+   "file": "04.ogg",
+   "text": "명령 한 줄이면 시작합니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.537
+  },
+  {
+   "file": "05.ogg",
+   "text": "무엇을 쓸지, 비밀값을 가릴지 여기서 고릅니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.948
+  },
+  {
+   "file": "06.ogg",
+   "text": "끝나면 종료 코드로 결과를 알려 줍니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.228
+  },
+  {
+   "file": "07.ogg",
+   "text": "먼저 저장소에서 바뀐 파일을 찾고,",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.115
+  },
+  {
+   "file": "08.ogg",
+   "text": "바뀐 줄을 읽어 옵니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.355
+  },
+  {
+   "file": "09.ogg",
+   "text": "읽기만 할 뿐, 저장소는 건드리지 않습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.635
+  },
+  {
+   "file": "10.ogg",
+   "text": "보내기 전에 비밀값부터 찾습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.944
+  },
+  {
+   "file": "11.ogg",
+   "text": "이메일과 전화번호, 토큰을 가립니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.25
+  },
+  {
+   "file": "12.ogg",
+   "text": "비밀 파일은 이름만 보냅니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.507
+  },
+  {
+   "file": "13.ogg",
+   "text": "가리고 남은 내용만 에이아이에게 갑니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.251
+  },
+  {
+   "file": "14.ogg",
+   "text": "프롬프트에는 형식과 길이를 먼저 적습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.436
+  },
+  {
+   "file": "15.ogg",
+   "text": "없는 내용은 지어내지 말라고 하고,",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.912
+  },
+  {
+   "file": "16.ogg",
+   "text": "바뀐 내용은 태그로 감쌉니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.908
+  },
+  {
+   "file": "17.ogg",
+   "text": "규칙과 자료를 이렇게 나눴습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.887
+  },
+  {
+   "file": "18.ogg",
+   "text": "에이아이도 규칙을 어깁니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.443
+  },
+  {
+   "file": "19.ogg",
+   "text": "제목이 너무 길면,",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.072
+  },
+  {
+   "file": "20.ogg",
+   "text": "코드가 잘라서 고칩니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.368
+  },
+  {
+   "file": "21.ogg",
+   "text": "항목이 통째로 빠졌으면,",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.554
+  },
+  {
+   "file": "22.ogg",
+   "text": "딱 한 번만 다시 물어봅니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.586
+  },
+  {
+   "file": "23.ogg",
+   "text": "모듈마다 맡은 일이 다릅니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.519
+  },
+  {
+   "file": "24.ogg",
+   "text": "이어 붙이면 도구 하나가 됩니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.716
+  },
+  {
+   "file": "25.ogg",
+   "text": "에이아이 서비스는 옵션으로 바꿉니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.095
+  },
+  {
+   "file": "26.ogg",
+   "text": "실제로 실행한 기록입니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.535
+  },
+  {
+   "file": "27.ogg",
+   "text": "에이아이는 한 번만 불렀습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.729
+  },
+  {
+   "file": "28.ogg",
+   "text": "커밋 메시지가 나왔고,",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.311
+  },
+  {
+   "file": "29.ogg",
+   "text": "피알 설명에는 이유와 확인 방법까지 담깁니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 3.017
+  },
+  {
+   "file": "30.ogg",
+   "text": "기능마다 테스트를 붙였습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.612
+  },
+  {
+   "file": "31.ogg",
+   "text": "가짜 응답을 쓰니 비용은 들지 않습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.209
+  },
+  {
+   "file": "32.ogg",
+   "text": "이백열아홉 개, 모두 통과했습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 2.0
+  },
+  {
+   "file": "33.ogg",
+   "text": "바뀐 내용을 모으고,",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.206
+  },
+  {
+   "file": "34.ogg",
+   "text": "비밀값을 가리고,",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 0.951
+  },
+  {
+   "file": "35.ogg",
+   "text": "초안을 쓰고,",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 0.892
+  },
+  {
+   "file": "36.ogg",
+   "text": "마지막으로 다듬습니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.382
+  },
+  {
+   "file": "37.ogg",
+   "text": "커밋도 피알도, 초안은 맡기고,",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.926
+  },
+  {
+   "file": "38.ogg",
+   "text": "검토는 사람이 합니다.",
+   "voice": "F1",
+   "speed": 1.08,
+   "seconds": 1.252
+  }
+ ]
+}

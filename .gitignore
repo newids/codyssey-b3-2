@@ -21,3 +21,6 @@ htmlcov/
 
 # 과제 원문 PDF (md 만 포함)
 *.pdf
+
+# 가이드 영상: 배포할 때 GitHub Actions 에서 녹화한다
+demo/video/*.mp4
