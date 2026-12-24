@@ -492,7 +492,7 @@ ai_gitgen/
   validators.py      파싱, 규칙 검증, 후처리 (컨벤션 값 적용)
   formatter.py       [INFO]/[WARN]/[ERROR]/[DONE] 로그(stderr), 구분선 블록(stdout)
   errors.py          예외 클래스
-tests/               234개 단위·통합 테스트 (API 키 불필요)
+tests/               235개 단위·통합 테스트 (API 키 불필요)
 demo/                시연 재생기와 가이드 영상 (13장)
 docs/                가이드, 학습 자료, 평가 답변, 프롬프트, 결과 보고서, 보너스 보고서, conventions/ 예시
 scripts/             b2-1-convention-check.sh: B2-1 에서 commit·pr 컨벤션 자동 적용을 재현하는 스크립트 (docs/13)
@@ -573,7 +573,7 @@ API 키 없이 실행됩니다. HTTP 전송은 mock 으로, AI 클라이언트�
 | 5단계 출력 검증 | 직접 구성 |
 | 6단계 AI API 호출 | `integration-hub-map` |
 | 7단계 출력 | 직접 구성 |
-| 8단계 테스트 (시연용 15개를 뺀 도구의 219개) | `list-stack-press` |
+| 8단계 테스트 (시연용 16개를 뺀 도구의 219개) | `list-stack-press` |
 | 요약 | `word-relay-filmstrip` |
 | 9단계 완성 | `vertical-word-roll-blur-cycle` |
 

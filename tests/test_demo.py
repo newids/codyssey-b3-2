@@ -117,6 +117,16 @@ class NarrationTests(unittest.TestCase):
         self.assertEqual(total, 219, "나레이션의 '이백열아홉 개'도 함께 고치세요")
 
 
+class LinkTests(unittest.TestCase):
+    def test_players_link_to_each_other_and_the_repository(self) -> None:
+        site, repository = "https://newids.github.io/codyssey-b3-2/", "https://github.com/newids/codyssey-b3-2"
+        for folder, other in (("player", f'href="{site}video/">가이드 영상</a>'), ("video", f'href="{site}">시연 재생기</a>')):
+            with self.subTest(folder=folder):
+                page = (DEMO / folder / "index.html").read_text(encoding="utf-8")
+                self.assertIn(other, page)
+                self.assertIn(f'href="{repository}" aria-label="GitHub 저장소"', page)
+
+
 class StyleTests(unittest.TestCase):
     def test_no_one_sided_accent_bars(self) -> None:
         for path in (DEMO / "player" / "player.css", DEMO / "video" / "template.html"):

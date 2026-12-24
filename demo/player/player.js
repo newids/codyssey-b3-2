@@ -99,7 +99,7 @@ $('#full').onclick=fullScreen;
 const isDark=()=>(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
 const nameTheme=()=>{$('#theme').textContent=isDark()?'밝게':'어둡게'};
 $('#theme').onclick=()=>{document.documentElement.dataset.theme=isDark()?'light':'dark';nameTheme()};nameTheme();
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const onButton=e.target.closest?.('button');
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const onButton=e.target.closest?.('button,a');
  if(e.key===' '&&!onButton){e.preventDefault();play(!playing)}else if(e.key==='Enter'&&!onButton)nextCommand();
  else if(e.key==='ArrowRight'){e.preventDefault();manual(now+1)}else if(e.key==='ArrowLeft'){e.preventDefault();manual(now-1)}});
 const route=()=>Math.max(0,START[DATA.findIndex(c=>c.id===location.hash.slice(1))]??0);
