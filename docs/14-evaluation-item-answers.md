@@ -107,4 +107,4 @@
 | [docs/12-pre-evaluation-feedback.md](12-pre-evaluation-feedback.md) | 사전평가 16항목 반영, max_tokens 프록시 결함, 재검증 명령 | 1-3, 1-4, 2-3, 3-2 |
 | [docs/13-b2-1-convention-check.md](13-b2-1-convention-check.md) | B2-1 에서 commit/pr 컨벤션 자동 적용 재현 (`scripts/b2-1-convention-check.sh`) | 4-3 |
 | `ai_gitgen/` | 구현 15개 모듈 (구조는 README 10장) | 전부 |
-| `tests/` | 204개 테스트, API 키 불필요, `python3 -m unittest discover -s tests -t .` | 1, 2 |
+| `tests/` | 234개 테스트, API 키 불필요, `python3 -m unittest discover -s tests -t .` | 1, 2 |

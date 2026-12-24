@@ -31,14 +31,14 @@ class MaskSecretsTest(unittest.TestCase):
 
     def test_masks_generic_assignment_but_keeps_key_name(self) -> None:
         masked, _ = mask_secrets('password = "hunter2hunter2"')
-        self.assertEqual(masked, 'password = [MASKED:GENERIC_SECRET]"')
+        self.assertEqual(masked, 'password = "[MASKED:GENERIC_SECRET]"')
 
     def test_masks_prefixed_and_quoted_key_names(self) -> None:
         cases = {
             "DB_PASSWORD=supersecret99": "DB_PASSWORD=[MASKED:GENERIC_SECRET]",
             "OPENAI_API_KEY=abcdefgh12345": "OPENAI_API_KEY=[MASKED:GENERIC_SECRET]",
-            'access_token = "tok_1234567890"': 'access_token = [MASKED:GENERIC_SECRET]"',
-            '"apiKey": "abcdefghij"': '"apiKey": [MASKED:GENERIC_SECRET]"',
+            'access_token = "tok_1234567890"': 'access_token = "[MASKED:GENERIC_SECRET]"',
+            '"apiKey": "abcdefghij"': '"apiKey": "[MASKED:GENERIC_SECRET]"',
         }
         for source, expected in cases.items():
             self.assertEqual(mask_secrets(source)[0], expected, source)

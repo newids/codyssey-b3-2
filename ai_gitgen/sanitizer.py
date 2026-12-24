@@ -34,7 +34,7 @@ MASK_RULES: MaskRules = (
         "GENERIC_SECRET",
         re.compile(
             r"(?i)([A-Za-z0-9_\-]*(?:api[_-]?key|secret|token|passw(?:or)?d)[A-Za-z0-9_\-]*)"
-            r"([\"']?\s*[:=]\s*)[\"']?(?!\[MASKED:)([^\s\"']{8,})"
+            r"([\"']?\s*[:=]\s*[\"']?)(?!\[MASKED:)([^\s\"']{8,})"
         ),
     ),
     ("EMAIL", re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")),
