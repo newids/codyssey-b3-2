@@ -14,7 +14,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VOICE_DIR = os.path.join(HERE, "voice")
-MANIFEST = os.path.join(VOICE_DIR, "clips.json")
+MANIFEST = "clips.json"
 VOICE = "F1"
 SPEED = 1.08
 STEPS = 10
@@ -63,13 +63,13 @@ SCRIPT = (
 )
 
 
-def load_clips():
-    with open(MANIFEST, encoding="utf-8") as fh:
+def load_clips(folder=VOICE_DIR):
+    with open(os.path.join(folder, MANIFEST), encoding="utf-8") as fh:
         return json.load(fh)["clips"]
 
 
-def save_clips(clips):
-    with open(MANIFEST, "w", encoding="utf-8") as fh:
+def save_clips(clips, folder=VOICE_DIR):
+    with open(os.path.join(folder, MANIFEST), "w", encoding="utf-8") as fh:
         json.dump({"model": "supertonic-3", "clips": clips}, fh, ensure_ascii=False, indent=1)
         fh.write("\n")
 
@@ -107,20 +107,25 @@ def synthesize(tts, style, text, path):
     return round(len(wav) / tts.sample_rate, 3)
 
 
-def main():
+def generate(texts, folder):
+    """texts 의 음성을 folder 에 만든다. 이미 만든 것과 순번, 문장, 설정이 같으면 그대로 쓴다."""
     from supertonic import TTS
     tts = TTS(model_dir=os.environ.get("SUPERTONIC_MODEL_DIR"))
     style = tts.get_voice_style(VOICE)
-    os.makedirs(VOICE_DIR, exist_ok=True)
-    made = load_clips() if os.path.exists(MANIFEST) else []
+    os.makedirs(folder, exist_ok=True)
+    made = load_clips(folder) if os.path.exists(os.path.join(folder, MANIFEST)) else []
     clips = []
-    for number, (_, _, text) in enumerate(SCRIPT, 1):
+    for number, text in enumerate(texts, 1):
         clip = {"file": "{:02d}.ogg".format(number), "text": text, "voice": VOICE, "speed": SPEED}
         same = next((old for old in made if {**old, "seconds": 0} == {**clip, "seconds": 0}), None)
-        clips.append(same or {**clip, "seconds": synthesize(tts, style, text, os.path.join(VOICE_DIR, clip["file"]))})
-        save_clips(clips + made[len(clips):])  # 중간에 멈춰도 이어서 만들 수 있다
-    save_clips(clips)
-    print("{}: {}개, {:.1f}초".format(VOICE_DIR, len(clips), sum(clip["seconds"] for clip in clips)))
+        clips.append(same or {**clip, "seconds": synthesize(tts, style, text, os.path.join(folder, clip["file"]))})
+        save_clips(clips + made[len(clips):], folder)  # 중간에 멈춰도 이어서 만들 수 있다
+    save_clips(clips, folder)
+    print("{}: {}개, {:.1f}초".format(folder, len(clips), sum(clip["seconds"] for clip in clips)))
+
+
+def main():
+    generate([text for _, _, text in SCRIPT], VOICE_DIR)
 
 
 if __name__ == "__main__":

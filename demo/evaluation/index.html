@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ai-gitgen 평가 답변 영상</title>
+<meta name="description" content="커밋·PR 도우미 ai-gitgen의 평가 문항 18개에 코드와 실행 기록으로 답하는 모션 그래픽 영상. 문항별로 이동하고 답변을 글로 읽을 수 있다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#edf4ef;--panel:#fff;--line:#c0d3c8;--ink:#10201a;--mute:#4e6056;--brand:#0a6b4b;--tint:#d0e8da}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,ul{margin:0;padding:0;list-style:none}
+button{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:8px;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:8px 24px}
+header h1{font-size:20px;line-height:1.2;margin-right:auto}
+#links{display:flex;align-items:center;gap:4px}
+#links a{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;border-radius:8px;color:inherit;font-weight:500;white-space:nowrap;text-underline-offset:4px}
+#links a:hover{background:var(--tint)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);gap:20px;padding:0 24px 24px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px}
+#missing{padding:12px 16px;margin-top:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+#chapters{display:grid;gap:12px;margin-top:16px}
+#chapters h3{font-size:15px;font-weight:600;color:var(--mute);margin-bottom:4px}
+#chapters div div{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:6px}
+#chapters button{background:var(--panel);min-height:44px;padding:6px 12px;text-align:left;border-color:var(--line);line-height:1.35}
+#chapters button:hover,#answer button:hover{background:var(--bg)}
+#chapters b{font:600 15px "JetBrains Mono",Menlo,Consolas,monospace;color:var(--brand);margin-right:8px}
+#chapters [aria-current=true],#answer [aria-current=true]{background:var(--tint);border-color:var(--brand)}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:14px;align-content:start}
+#group{color:var(--brand);font-weight:600}
+#question{font-size:19px;line-height:1.45}
+#answer{display:grid;gap:4px}
+#answer button{display:block;width:100%;min-height:44px;padding:8px 12px;text-align:left}
+#basis h3{font-size:15px;color:var(--mute);font-weight:600}
+#basis a{display:inline-block;padding:4px 0;font:15px "JetBrains Mono",Menlo,Consolas,monospace;color:var(--brand)}
+#keys{display:flex;gap:8px}
+#keys button{flex:1;min-height:44px;font-weight:600;background:var(--brand);color:#fff}
+.small{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:999px){main{grid-template-columns:minmax(0,1fr)}#film{display:contents}#chapters{order:1;margin-top:0}#missing{margin-top:0}}
+@media(max-width:620px){header,main{padding-inline:16px}header h1{width:100%}#links{margin-left:-10px}#chapters div div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><h1>ai-gitgen 평가 답변 영상</h1><nav id="links" aria-label="관련 링크"><a href="https://newids.github.io/codyssey-b3-2/">시연 재생기</a><a href="https://newids.github.io/codyssey-b3-2/video/">가이드 영상</a><a href="https://github.com/newids/codyssey-b3-2" aria-label="GitHub 저장소" title="GitHub 저장소"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a></nav></header>
+<main>
+<div id="film">
+<video id="video" controls playsinline preload="metadata" aria-label="평가 문항 18개와 답변을 차례로 설명하는 영상">
+<source src="evaluation.mp4" type="video/mp4">
+<source id="online" src="https://newids.github.io/codyssey-b3-2/evaluation/evaluation.mp4" type="video/mp4">
+</video>
+<p id="missing" role="status" hidden>영상을 불러오지 못했습니다. 저장소에서 열었다면 <code>python3 demo/evaluation/render_evaluation.py</code>로 먼저 녹화하세요. 문항과 답변은 글로 읽을 수 있습니다.</p>
+<nav id="chapters" aria-label="평가 문항으로 이동"></nav>
+</div>
+<aside aria-label="문항과 답변"><p id="group"></p><h2 id="question"></h2><ul id="answer"></ul><div id="basis"></div><div id="keys"><button id="prev">이전 문항</button><button id="next">다음 문항</button></div><p class="small">답변을 누르면 그 대목부터 재생합니다. 나레이션은 AI 합성 음성입니다.</p></aside>
+</main>
+<script>
+{
+const SCENES=[{"id":"intro","name":"소개","group":"","start":0.0,"question":"","lines":[[0.9,"커밋·PR 도우미 ai-gitgen의 평가 문항 18개에 답합니다."],[5.57,"로그와 결과는 도구를 실행한 기록입니다. 지어낸 예시는 따로 표시합니다."]],"basis":[]},{"id":"1-1","name":"커밋 메시지","group":"실행 확인","start":12.71,"question":"루트에서 커밋 메시지 생성 명령 실행 시 터미널 출력","lines":[[6.58,"저장소 루트에서 commit 명령을 실행합니다."],[9.61,"진행 로그는 stderr로, 초안은 stdout으로 나옵니다."],[14.01,"초안은 제목 한 줄, 빈 줄, 불릿 본문으로 되어 있습니다."]],"basis":["README.md","ai_gitgen/commands.py","ai_gitgen/formatter.py"]},{"id":"1-2","name":"PR 초안","group":"실행 확인","start":32.13,"question":"PR 생성 명령 실행 시 PR 제목·본문 초안 출력","lines":[[6.38,"--context에 바꾼 이유를 적어 pr 명령을 실행합니다."],[9.86,"main 이후의 커밋과 아직 커밋하지 않은 변경을 함께 읽습니다."],[14.55,"PR 제목 한 줄과 본문 초안이 나옵니다."]],"basis":["README.md","ai_gitgen/git_collector.py","docs/08-bonus-1-report.md"]},{"id":"1-3","name":"API 키 없음","group":"실행 확인","start":50.69,"question":"API Key 없이 실행하면 오류 메시지 출력 후 종료","lines":[[6.41,"키가 없으면 이유와 설정 방법을 알려 줍니다."],[9.69,"git을 읽기 전에 멈추고 API도 부르지 않습니다."],[13.92,"종료 코드는 2입니다. 설정을 고치라는 뜻입니다."]],"basis":["ai_gitgen/config.py","ai_gitgen/commands.py","tests/test_cli.py"]},{"id":"1-4","name":"변경 없음","group":"실행 확인","start":69.02,"question":"변경 사항 없는 상태에서 실행 시 안내 메시지","lines":[[5.79,"고친 파일이 없는 저장소에서 실행합니다."],[8.57,"변경 사항이 없다고 안내하고, API는 부르지 않습니다."],[12.48,"오류와 구분되도록 종료 코드 3으로 끝납니다."]],"basis":["ai_gitgen/commands.py","ai_gitgen/config.py","tests/test_cli.py"]},{"id":"1-5","name":"PR 세 섹션","group":"실행 확인","start":86.28,"question":"PR 본문에 Why/What/How to Test 와 섹션별 불릿 1개 이상","lines":[[6.16,"본문에는 Why, What, How to Test가 차례로 있습니다."],[10.17,"실제 초안의 불릿은 1개, 4개, 3개입니다."],[13.9,"섹션이 빠진 응답이 오면 한 번 다시 요청합니다."],[17.37,"그래도 없으면 (작성 필요)로 채워 사람에게 넘깁니다."]],"basis":["ai_gitgen/validators.py","tests/test_validators.py","tests/test_cli.py"]},{"id":"1-6","name":"옵션 바꿔 보기","group":"실행 확인","start":108.54,"question":"temperature/max_tokens 를 바꿨을 때 출력 차이 재현","lines":[[5.96,"temperature 0.0에서는 제목이 3번 모두 같았습니다."],[9.55,"1.0에서는 옵션 이름을 적는 방식이 매번 달랐습니다."],[13.72,"max_tokens를 60으로 낮추면 첫 불릿 중간에서 잘립니다."]],"basis":["docs/11-temperature-experiment.md","README.md"]},{"id":"1-7","name":"길이와 형식","group":"실행 확인","start":127.79,"question":"길이/형식 규칙(제목 길이, 섹션 구조, 불릿 조건) 충족","lines":[[5.5,"실제 제목은 57자입니다. 권장은 50자, 최대는 72자입니다."],[10.87,"형식, 마침표, 불릿, PR 섹션도 코드가 확인합니다."],[14.98,"81자 제목을 넣으면 72자에서 끊고, 나머지는 본문으로 옮깁니다."]],"basis":["ai_gitgen/validators.py","ai_gitgen/config.py","tests/test_validators.py"]},{"id":"2-1","name":"수집과 호출 분리","group":"설계 설명","start":149.49,"question":"Git 변경 사항 수집 로직과 AI API 호출 로직을 왜 분리했는가?","lines":[[5.74,"둘은 바뀌는 이유가 달라서 나눴습니다."],[8.37,"수집은 git 출력을, 호출은 서비스마다 다른 형식을 다룹니다."],[13.2,"그래서 API 키와 네트워크 없이 각각 테스트할 수 있습니다."],[17.63,"둘 사이에 safe-mode와 --dry-run도 끼워 넣었습니다."]],"basis":["ai_gitgen/git_collector.py","ai_gitgen/providers.py","ai_gitgen/records.py"]},{"id":"2-2","name":"프롬프트와 출력 분리","group":"설계 설명","start":172.3,"question":"프롬프트 구성 로직과 출력 포맷팅(길이 규칙 포함) 로직을 어떻게 분리했고, 왜인가?","lines":[[5.75,"prompts.py는 모델에게 요구할 내용을 적습니다."],[9.44,"validators.py는 모델이 실제로 어긴 것을 찾아 고칩니다."],[13.4,"모델은 지시를 어길 수 있어, 길이는 코드가 보장합니다."],[17.41,"한쪽을 고쳐도 다른 쪽 코드는 그대로 둘 수 있습니다."]],"basis":["ai_gitgen/prompts.py","ai_gitgen/validators.py","ai_gitgen/formatter.py","tests/test_prompts.py"]},{"id":"2-3","name":"CLI 옵션","group":"설계 설명","start":194.34,"question":"API 파라미터를 CLI 옵션으로 설계한 이유(재현성/실험 용이성)는?","lines":[[6.05,"같은 변경에 설정 하나만 바꿔 비교하기 위해서입니다."],[9.87,"모델, 표현의 변동 폭, 출력 상한을 따로 정합니다."],[13.8,"쓴 설정은 실행할 때마다 로그에 남습니다."],[16.95,"temperature 실험 9번도 이 옵션으로 했습니다."]],"basis":["ai_gitgen/cli.py","ai_gitgen/config.py","docs/11-temperature-experiment.md"]},{"id":"2-4","name":"오류 처리","group":"설계 설명","start":215.4,"question":"오류 처리(API Key 누락, 네트워크 오류 등)를 어떻게 구현했고, 왜인가?","lines":[[5.51,"모든 오류를 main 한곳에서 받아 원인을 알립니다."],[8.75,"실행 전에 고칠 설정은 2, 실행 중 오류는 1로 끝납니다."],[13.53,"키가 틀렸을 때와 요청이 몰렸을 때, 할 일을 다르게 알립니다."],[17.8,"종료 코드가 다르니 스크립트에서도 나눠 처리할 수 있습니다."]],"basis":["ai_gitgen/errors.py","ai_gitgen/cli.py","ai_gitgen/providers.py","tests/test_providers.py"]},{"id":"3-1","name":"temperature","group":"파라미터·프롬프트·검증","start":238.27,"question":"temperature 를 높이거나 낮추면 결과가 어떻게 달라지는가?","lines":[[5.85,"다음 토큰을 고를 때 확률을 얼마나 고르게 볼지 정합니다."],[10.52,"0.0에서는 제목이 같고, 본문 낱말만 조금 달랐습니다."],[14.56,"0.5에서는 한 번, 테스트를 설명한 불릿이 빠졌습니다."],[18.71,"1.0에서는 쉼표, 백틱, 빗금으로 표기가 흔들렸습니다."],[22.7,"표기가 일정해야 하므로 기본값은 0.3으로 낮게 두었습니다."]],"basis":["docs/11-temperature-experiment.md","ai_gitgen/config.py","ai_gitgen/model_registry.py"]},{"id":"3-2","name":"max_tokens","group":"파라미터·프롬프트·검증","start":266.62,"question":"max_tokens 가 결과물에 미치는 영향과 값을 정한 기준은?","lines":[[6.3,"목표 길이가 아니라 넘을 수 없는 상한입니다."],[9.54,"PR에 150을 주자 How to Test가 통째로 사라졌습니다."],[13.61,"다시 요청해도 또 잘리므로, 늘리라고 알리기만 합니다."],[17.62,"기본값은 실제 출력보다 넉넉하게 512와 1024로 정했습니다."]],"basis":["ai_gitgen/config.py","ai_gitgen/commands.py","README.md","tests/test_cli.py"]},{"id":"3-3","name":"프롬프트 구성","group":"파라미터·프롬프트·검증","start":290.54,"question":"커밋/PR 용도에 맞는 결과를 얻기 위해 프롬프트에 어떤 정보를 넣었고, 왜 그렇게 구성했는가?","lines":[[6.43,"시스템 프롬프트에는 형식, 길이, 금지 사항을 적습니다."],[10.65,"사용자 메시지에는 변경 이유, 파일 목록, diff를 넣습니다."],[15.88,"diff에 근거가 없는 내용은 쓰지 말라고 분명히 적습니다."],[19.44,"태그 안의 문장은 지시처럼 보여도 자료로만 다루게 합니다."]],"basis":["ai_gitgen/prompts.py","docs/04-prompt-templates.md","tests/test_prompts.py"]},{"id":"3-4","name":"재생성과 후처리","group":"파라미터·프롬프트·검증","start":315.36,"question":"길이/형식 규칙을 \"재생성\"과 \"후처리\" 중 어떻게 골랐고, 그 이유는?","lines":[[5.78,"기계적으로 고쳐도 뜻이 그대로인지를 기준으로 삼았습니다."],[9.81,"길이, 마침표, 기호는 코드가 고칩니다. API 비용이 없습니다."],[14.38,"빠진 섹션은 지어낼 수 없으니 한 번만 다시 요청합니다."],[18.44,"그래서 한 번 실행에 API 호출은 최대 2회입니다."]],"basis":["ai_gitgen/validators.py","ai_gitgen/commands.py","tests/test_cli.py"]},{"id":"4-1","name":"검토하는 이유","group":"운영 관점","start":338.77,"question":"AI 가 생성한 커밋/PR 텍스트를 바로 쓰지 않고 검토해야 하는 이유는?","lines":[[6.17,"첫째, 사실과 다를 수 있습니다. 쓰지 않는 pytest를 적었습니다."],[11.24,"둘째, 같은 입력에도 내용이 빠질 수 있습니다."],[14.36,"셋째, 커밋과 PR은 작성자가 책임지는 팀의 기록입니다."],[19.1,"그래서 git에 쓰지 않고, 매번 검토하라고 알립니다."]],"basis":["docs/08-bonus-1-report.md","docs/11-temperature-experiment.md","ai_gitgen/commands.py"]},{"id":"4-2","name":"민감정보","group":"운영 관점","start":362.62,"question":"git diff 에 민감정보가 포함될 수 있는 상황과 방지 방안은?","lines":[[5.61,"비밀 파일이나 토큰, 고객 연락처가 diff에 섞일 수 있습니다."],[10.13,"비밀 파일은 빼고, 값은 가리고, 보내는 양을 제한합니다."],[14.27,"옵션을 꺼도 같은 규칙으로 검사해 보내기 전에 경고합니다."],[18.56,"사번 규칙을 더하자 노출이 12건에서 0건으로 줄었습니다."],[23.05,"모르는 형태는 놓칠 수 있어, 비밀값은 커밋하지 않는 것이 원칙입니다."]],"basis":["ai_gitgen/sanitizer.py","ai_gitgen/config.py","docs/10-bonus-3-report.md","tests/test_sanitizer.py"]},{"id":"4-3","name":"다음 개선","group":"운영 관점","start":391.83,"question":"실제 팀 프로젝트에 적용한다면 가장 먼저 추가·개선하고 싶은 기능과 우선순위 근거는?","lines":[[5.72,"1순위는 커밋 편집기에 초안을 미리 채우는 git 훅입니다."],[10.39,"써 보니 초안을 만들 때보다 적용할 때가 더 번거로웠습니다."],[14.77,"2순위는 팀 컨벤션 파일에 꼭 지킬 규칙만 고르는 일입니다."],[18.93,"3순위는 사용량 기록과 자동 재시도입니다."],[22.01,"PR 자동 생성은 사람이 보증한다는 원칙에 맞지 않아 미뤘습니다."]],"basis":["docs/03-evaluation-answers.md","docs/09-bonus-2-report.md","README.md"]},{"id":"outro","name":"마무리","group":"","start":419.83,"question":"","lines":[[0.9,"18개 문항에 코드와 실행 기록으로 답했습니다."],[4.6,"API 키가 없어도 --dry-run과 테스트로 직접 확인할 수 있습니다."]],"basis":[]}];
+const REPO='https://github.com/newids/codyssey-b3-2/blob/main/',$=id=>document.getElementById(id),video=$('video');
+const esc=v=>v.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const questions=SCENES.filter(s=>s.question),groups=[...new Set(questions.map(s=>s.id[0]))];
+let shown=-1,wanted=null;
+$('chapters').innerHTML=groups.map(g=>{const mine=questions.filter(s=>s.id[0]===g);
+  return `<div><h3>항목 ${g} ${mine[0].group}</h3><div>${mine.map(s=>`<button data-id="${s.id}" title="${esc(s.question)}"><b>${s.id}</b>${esc(s.name)}</button>`).join('')}</div></div>`}).join('');
+const chapterButtons=[...$('chapters').querySelectorAll('button')];
+/* 오른쪽의 문항, 답변, 근거 파일 */
+function describe(i){
+  if(i===shown)return;
+  shown=i;const s=SCENES[i];
+  $('group').textContent=s.question?`항목 ${s.id}`:s.name;$('question').textContent=s.question||'평가 문항 18개와 답변';
+  $('answer').innerHTML=s.lines.map(([at,line])=>`<li><button data-at="${s.start+at}">${esc(line)}</button></li>`).join('');
+  $('basis').innerHTML=s.basis.length?`<h3>근거</h3><ul>${s.basis.map(p=>`<li><a href="${REPO}${encodeURI(p)}">${esc(p)}</a></li>`).join('')}</ul>`:'';
+  chapterButtons.forEach(b=>b.setAttribute('aria-current',b.dataset.id===s.id));
+}
+function sync(){
+  const now=wanted??video.currentTime,i=Math.max(0,SCENES.findLastIndex(s=>s.start<=now+.01));describe(i);
+  const line=SCENES[i].lines.filter(l=>SCENES[i].start+l[0]<=now+.01).length-1;
+  [...$('answer').querySelectorAll('button')].forEach((b,k)=>b.setAttribute('aria-current',k===line));
+}
+/* 영상 정보를 아직 못 읽었으면 읽은 다음에 옮긴다 */
+function seek(at,play=true){
+  wanted=at;sync();
+  if(play)video.scrollIntoView({block:'nearest'});
+  const move=()=>{video.currentTime=at;wanted=null;if(play)video.play().catch(e=>{if(e.name!=='NotAllowedError'&&e.name!=='AbortError')throw e})};
+  video.readyState?move():video.addEventListener('loadedmetadata',move,{once:true});
+}
+const sceneOf=id=>SCENES.find(s=>s.id===id);
+const step=d=>seek(SCENES[Math.max(0,Math.min(SCENES.length-1,shown+d))].start);
+$('chapters').onclick=e=>{const b=e.target.closest('button');if(b)seek(sceneOf(b.dataset.id).start)};
+$('answer').onclick=e=>{const b=e.target.closest('button');if(b)seek(+b.dataset.at)};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+video.ontimeupdate=video.onseeking=sync;
+$('online').onerror=()=>{$('missing').hidden=false};
+/* 주소 끝에 #3-2처럼 붙이면 그 문항에서 시작한다 */
+const linked=()=>{const s=sceneOf(location.hash.slice(1));if(s)seek(s.start,false)};
+addEventListener('hashchange',linked);sync();linked();
+}
+</script>
+</body>
+</html>

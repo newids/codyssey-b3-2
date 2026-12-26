@@ -544,10 +544,11 @@ API 키 없이 실행됩니다. HTTP 전송은 mock 으로, AI 클라이언트�
 | 시연 재생기 (평가용) | [열기](https://newids.github.io/codyssey-b3-2/) | `demo/player/index.html` | `python3 demo/player/build_player.py` |
 | 가이드 영상 (2분 3초, 나레이션·음악·효과음) | [mp4](https://newids.github.io/codyssey-b3-2/video/walkthrough.mp4) | `demo/video/walkthrough.mp4` (저장소에 없음) | `python3 demo/video/record_guide.py` (Playwright, numpy, ffmpeg 필요) |
 | 가이드 영상 플레이어 (소리 없음) | [열기](https://newids.github.io/codyssey-b3-2/video/) | `demo/video/index.html` | `python3 demo/video/build_guide.py` |
+| 평가 답변 영상 (7분 11초, 나레이션·음악·효과음) | [열기](https://newids.github.io/codyssey-b3-2/evaluation/) · [mp4](https://newids.github.io/codyssey-b3-2/evaluation/evaluation.mp4) | `demo/evaluation/evaluation.mp4` (저장소에 없음) | `python3 demo/evaluation/render_evaluation.py` (Playwright, numpy, ffmpeg 필요) |
 
-두 HTML 은 파일 하나로 되어 있어 내려받아 브라우저로 열어도 재생됩니다. API 키와 비용이 들지 않습니다.
+시연 재생기와 가이드 영상 플레이어는 파일 하나로 되어 있어 내려받아 브라우저로 열어도 재생됩니다. API 키와 비용이 들지 않습니다.
 
-`walkthrough.mp4` 는 용량이 커서 저장소에 넣지 않습니다. `main` 에 푸시하면 GitHub Actions(`.github/workflows/pages.yml`)가 테스트를 돌리고 영상을 녹화해 배포하며, 내용이 그대로면 전에 녹화한 영상을 씁니다. 화면이나 대본을 고쳤을 때는 `index.html` 과 음성만 다시 만들어 커밋하면 됩니다.
+`walkthrough.mp4` 와 `evaluation.mp4` 는 용량이 커서 저장소에 넣지 않습니다. `main` 에 푸시하면 GitHub Actions(`.github/workflows/pages.yml`)가 테스트를 돌리고 영상을 녹화해 배포하며, 내용이 그대로면 전에 녹화한 영상을 씁니다. 화면이나 대본을 고쳤을 때는 생성 스크립트가 만든 파일(가이드 영상은 `index.html`, 평가 답변 영상은 `stage.html`·`index.html`·`chapters.json`)과 음성을 다시 만들어 커밋하면 됩니다.
 
 ### 시연 재생기
 
@@ -583,3 +584,24 @@ API 키 없이 실행됩니다. HTTP 전송은 mock 으로, AI 클라이언트�
 - **배경 음악과 효과음**: `demo/video/sound.py` 가 직접 합성합니다. 외부 음원은 쓰지 않습니다. 소리만 바꿀 때는 `python3 demo/video/record_guide.py --audio` 를 실행합니다.
 
 도구의 로그 문구나 문서의 실행 기록, 테스트 수가 바뀌면 `tests/test_demo.py` 가 HTML 을 다시 만들라고 알립니다.
+
+### 평가 답변 영상
+
+[평가 문항 답안](docs/14-evaluation-item-answers.md)의 18개 문항을 문장 그대로 보여 주고, 코드와 실행 기록으로 답합니다. 준비한 응답과 지어낸 예시는 화면에 따로 표시합니다.
+
+- 주소 끝에 `#2-3` 처럼 문항 번호를 붙이면 그 문항부터 시작합니다. 플레이어에서 답변을 글로 읽고 근거 파일을 열 수 있습니다.
+- 대본은 `demo/evaluation/answers.py`, 장면은 `part1.js`~`part4.js` 에 있습니다. 고친 뒤 `python3 demo/evaluation/build_evaluation.py` 를 실행해 커밋합니다.
+- 읽을 말을 고쳤으면 먼저 `python3 demo/evaluation/render_evaluation.py --voice` 로 음성을 다시 만듭니다(supertonic 필요). 음성 모델과 음악·효과음 합성은 가이드 영상과 같습니다.
+- 확인: `python3 -m unittest discover -s demo/evaluation`. 문항 문장이 원본과 다르거나, 자막의 주요 숫자가 실행 기록과 다르거나, 대본을 고치고 음성을 다시 만들지 않았으면 실패합니다. 도구의 테스트 수에는 넣지 않았습니다.
+
+| 문항 | 참고한 레시피 |
+| --- | --- |
+| 소개, 1-1 | `typewriter-moves` |
+| 1-2 | `glass-pill-dictation-typing` |
+| 1-5 | `graze-face-tour` |
+| 2-1 | `integration-hub-map` |
+| 2-2 | `element-body-moves` |
+| 3-1 | `vertical-word-roll-blur-cycle` |
+| 4-1 | `word-relay-filmstrip` |
+| 4-3 | `list-stack-press` |
+| 나머지 | 직접 구성 |

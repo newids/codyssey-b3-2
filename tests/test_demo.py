@@ -120,16 +120,18 @@ class NarrationTests(unittest.TestCase):
 class LinkTests(unittest.TestCase):
     def test_players_link_to_each_other_and_the_repository(self) -> None:
         site, repository = "https://newids.github.io/codyssey-b3-2/", "https://github.com/newids/codyssey-b3-2"
-        for folder, other in (("player", f'href="{site}video/">가이드 영상</a>'), ("video", f'href="{site}">시연 재생기</a>')):
+        names = {"player": ("", "시연 재생기"), "video": ("video/", "가이드 영상"), "evaluation": ("evaluation/", "평가 답변 영상")}
+        for folder in names:
             with self.subTest(folder=folder):
                 page = (DEMO / folder / "index.html").read_text(encoding="utf-8")
-                self.assertIn(other, page)
+                for path, label in (value for name, value in names.items() if name != folder):
+                    self.assertIn(f'href="{site}{path}">{label}</a>', page)
                 self.assertIn(f'href="{repository}" aria-label="GitHub 저장소"', page)
 
 
 class StyleTests(unittest.TestCase):
     def test_no_one_sided_accent_bars(self) -> None:
-        for path in (DEMO / "player" / "player.css", DEMO / "video" / "template.html"):
+        for path in (DEMO / "player" / "player.css", DEMO / "video" / "template.html", DEMO / "evaluation" / "template.html"):
             with self.subTest(path=path.name):
                 self.assertNotRegex(path.read_text(encoding="utf-8"), r"border-left|inset \d|border-top:\s*[2-9]")
 

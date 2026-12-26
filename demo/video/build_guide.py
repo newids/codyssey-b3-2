@@ -23,7 +23,7 @@ from ai_gitgen import config, sanitizer  # noqa: E402
 from build_player import file_stats, to_json  # noqa: E402
 from scenarios import CHAPTERS  # noqa: E402
 
-SCRIPTS = ("core.js", "shots.js", "scenes.js", "cues.js", "film.js")
+SCRIPTS = ("core.js", "kit.js", "shots.js", "scenes.js", "cues.js", "film.js")
 TEST_NAMES = {"cli": "명령 전체 흐름", "config": "설정과 키", "convention": "팀 컨벤션", "git_collector": "git 수집",
               "model_registry": "모델 관리", "prompts": "프롬프트", "providers": "API 요청과 응답",
               "sanitizer": "safe-mode", "validators": "출력 검증"}
